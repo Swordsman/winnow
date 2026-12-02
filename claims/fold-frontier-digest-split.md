@@ -74,3 +74,14 @@ recency tail goes wherever makes sense.
   (drop the spurious `(locate ...)` questions the old reach bug made,
   add what's missing, including turns 55+ by hand), upload again,
   repoint the index row, then write the completion section here.
+
+## completion
+- completed: 2026-12-02T11:13Z (by audit; the claimant session, session_013ezpsWi4jSfkyQzeS687YL, is dead)
+- audited by: session_01Mva76Y52qmRqyy4uzEnBTa, while doing claims/rename-fold-to-replay.md, at Joe's request to leave nothing dangling
+- outcome: matched the intent. On main: sexpr.py, fold.py (log to graph only), frontier.py, digest.py, query.py, wno.py; a test file per new module (test_sexpr, test_frontier, test_digest, test_query, test_wno); fold.py's old view flags forward with a deprecation note; spec glossary and the listed sections rewritten; CLAUDE.md vocabulary rule; TODO.md item flipped [x]. PR #15 merged; the plugin copy landed in sync_swords_plugin PR #5.
+- hiccups: the session handoff was never finished. Only the INTERIM upload exists in Session Records (wno-20261013-littlewing-fold-split-2ca4.wno.txt, turns 1-26); the turns 27-54 run and the by-hand turns 55+ were never added. It can't be finished from another session: the experience it would record is that session's. Later superseded in part: "fold" itself was retired on 2026-12-02 (claims/rename-fold-to-replay.md).
+- checklist:
+  - tests green: yes at audit time (253 passed; 1 failure is test_ds needing the openai package, environment only)
+  - TODO.md flipped: yes (by the claimant)
+  - handoff updated: interim only, as above
+  - pushed: yes
