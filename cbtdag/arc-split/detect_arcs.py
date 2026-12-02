@@ -23,15 +23,15 @@ import re
 import sys
 
 # repo root is two levels up (cbtdag/arc-split/detect_arcs.py); put it on
-# sys.path so `from fold import ...` resolves regardless of invocation cwd
+# sys.path so `from replay import ...` resolves regardless of invocation cwd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))))
 
-from fold import Graph, parse, tokenize
+from replay import Graph, parse, tokenize
 
 
 def load(path):
-    """Same load pattern as split.py: parse, fold, refuse if invalid."""
+    """Same load pattern as split.py: parse, replay, refuse if invalid."""
     g = Graph()
     for form in parse(tokenize(open(path).read())):
         if form and form[0] == "meta":

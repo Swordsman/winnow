@@ -2,7 +2,8 @@
 """wno: the front door to winnow's tools. Each command is its own script;
 this only dispatches.
 
-    wno.py fold       LOG [--snapshot] [--upto N] [--yield-curve]
+    wno.py replay     LOG [--snapshot] [--upto N] [--yield-curve]
+    wno.py check      LOG [--upto N]        validation; exit 1 on errors
     wno.py frontier   LOG [--upto N]        what's still open
     wno.py digest     LOG [--upto N]        the tiered window a model sees
     wno.py basis      LOG [--undermined | --node ID | --rests-on ID]
@@ -13,10 +14,11 @@ this only dispatches.
     wno.py extract    TRANSCRIPT --out LOG ...   (winnow.py)
     wno.py merge      ...                   (merge.py)
     wno.py split      ...                   (split.py)
-    wno.py mega-fold  ...                   (mega-fold.py)
+    wno.py mega-replay ...                  (mega-replay.py)
     wno.py term-table ...                   (term-table.py)
 
 `wno.py COMMAND --help` (or no arguments) shows that script's own usage.
+`fold` and `mega-fold` still work for one release (deprecated names).
 """
 import runpy
 import sys
@@ -24,7 +26,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 COMMANDS = {
-    "fold": "fold.py",
+    "replay": "replay.py",
+    "check": "check.py",
     "frontier": "frontier.py",
     "digest": "digest.py",
     "basis": "basis.py",
@@ -33,7 +36,9 @@ COMMANDS = {
     "extract": "winnow.py",
     "merge": "merge.py",
     "split": "split.py",
-    "mega-fold": "mega-fold.py",
+    "mega-replay": "mega-replay.py",
+    "fold": "fold.py",              # deprecated, one release
+    "mega-fold": "mega-fold.py",    # deprecated, one release
     "term-table": "term-table.py",
 }
 
@@ -52,7 +57,10 @@ def main(argv=None):
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
     sys.argv = [str(script), *rest]
-    runpy.run_path(str(script), run_name="__main__")
+    try:
+        runpy.run_path(str(script), run_name="__main__")
+    except SystemExit as e:          # keep the script's exit status (check.py)
+        return e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
     return 0
 
 

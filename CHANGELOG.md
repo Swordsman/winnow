@@ -4,6 +4,17 @@ Version log, newest first. Each user-visible change gets a line in the
 same commit (see CLAUDE.md's Commits convention). Keep entries in plain
 language so a problem can be traced to the change that caused it.
 
+## 2026-12-02
+
+- "Fold" is retired: it kept getting conflated with the views and with
+  checking. `fold.py` is now `replay.py` (log to graph, stats, snapshot,
+  yield curve) and validation is its own command, `check.py`
+  (`wno.py check`), which exits 1 when a log has errors. `mega-fold.py` is
+  now `mega-replay.py`. `wno.py replay`, `check` and `mega-replay` are the
+  new commands. `fold.py`, `mega-fold.py`, `wno.py fold` and
+  `wno.py mega-fold` keep working for one release with a note on stderr;
+  `fold.py`'s output is byte-identical to before.
+
 ## 2026-11-10
 
 - One-shot handoff in §9: a whole conversation in one prompt, spec first,
