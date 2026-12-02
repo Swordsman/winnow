@@ -17,13 +17,14 @@ Named for what it does: separate grain from chaff. Signal becomes nodes; noise n
 6. **Names fixed (2026-10-13).** "Fold" had come to mean three things. It now means only the replay; the frontier and the digest are named views, each with its own script (Files). The recency tail moved out of the frontier into the digest's hot tier.
 7. **"Fold" retired (2026-12-02).** Even narrowed, the word kept getting conflated with checking, because `fold.py` also validated. The replay is now called **replay** (`replay.py`), and validation is its own command, `check.py`. `fold.py` and `mega-fold.py` remain one release as deprecated shims.
 
-**Vocabulary.** Seven words, one meaning each. Never call a view "the replay", and never call validation "the replay": checking is `check.py`.
+**Vocabulary.** Eight words, one meaning each. Never call a view "the replay", and never call validation "the replay": checking is `check.py`.
 
 | Word | Means | Script |
 |---|---|---|
 | **replay** | replaying the delta log into the full graph: `graph = replay(empty, log)` (§7). Keeps every node, resolved and superseded ones included. | `replay.py` |
 | **check** | validating a log: dangling references, undeclared terms, unknown ops, frames or edge types (errors); off-spec statuses and signature misfits (warnings) | `check.py` |
 | **snapshot** | the graph written out as canonical s-exprs (§7 compaction) | `replay.py --snapshot` |
+| **render** | a log or delta translated to plain English sentences, no model | `render.py` |
 | **frontier** | the view of what's still open: live constraints, proposed decisions, open questions, todo/doing/blocked actions, assumed claims (§9) | `frontier.py` |
 | **digest** | the tiered window a model sees: fire, hot (frontier + recent tail), warm stubs, cold count (§10). This is what the extractor gets. | `digest.py` |
 | **basis** | the view of what each conclusion rests on, through `depends` premises and `motivates` reasons, labeled holds / pending / undermined (§5 note). No scores. | `basis.py` |
@@ -363,6 +364,14 @@ comment   = ";" text-to-eol ;                     (* outside strings *)
 **Trigger policy.** Emit a delta every exchange by default; per turn when stakes are high (corrections landing, decisions freezing); on topic shift; on demand. The protocol is cadence-agnostic — deltas compose regardless. **Bulk ingestion is a named high-stakes trigger:** pasted documents, transcripts replayed in batch, multi-file dumps. Checkpoint per document — never per batch. A single conversation is one document, so a one-shot handoff of it (below) is per-document cadence, not batch. Batch cadence over bulk input reproduces exactly the degradation §1 predicts for batch extraction; this was observed empirically on winnow's own design-session transfer, where a 3-checkpoint pass over 9 documents dropped four design commitments that per-document cadence would have caught.
 
 **One-shot (the usual handoff):** paste the full spec and the entire conversation into one prompt, spec first so it caches, and ask for a winnow log as direct output. Streaming extraction is for live, in-flight use. Measured 2026-11-01 in session-map runs: DeepSeek's one-shot logs passed the check (`check.py`, then part of `fold.py`) after mechanical repairs (an unclosed form; bare frames missing `add`) and one fix pass, where the check's report goes back to the model.
+
+**Goals.** `--goal complete|balanced|lean` tunes extraction for the situation, default `balanced`. The log header records a non-balanced choice as `:profile (:goal lean)` (or `complete`); a log without `:goal` is `balanced`.
+
+| Goal | Keeps | Drops | Use when |
+|---|---|---|---|
+| `balanced` | today's defaults: commitments, corrections, requirements, open threads, stance payloads | restatements, phatic filler, supporting detail | ordinary live capture |
+| `lean` | commitments, decisions, constraints, corrections, open questions, actions | supporting claims, stance detail nodes, glosses on self-explanatory terms | token budget or time is tight and only the frontier must survive |
+| `complete` | the balanced set plus supporting claims, definitions and stance, one delta per turn | little; only phatic filler and true restatements | the record must stand alone for audit or handoff |
 
 **Frontier.** What's still open: all `live` constraints, `proposed` decisions, `open` questions, `todo`/`doing`/`blocked` actions and `assumed` claims, plus a count line for the rest. An `assumed` claim is an open thread until it flips to `live` or `retracted`. Other claims, defs and artifacts are statements, not open items, so they stay out however recent. The extractor doesn't get the frontier alone: it gets the digest (§10), whose hot tier is the frontier plus the last `:tail` live claims/defs. (Until 2026-10-13 the frontier carried that tail itself, as v0.1's "frontier digest" did.)
 
@@ -852,11 +861,12 @@ Every dropped item is either reconstructible from surviving nodes or carried no 
 
 - `winnow-spec-v0.2.md` — this document
 - `demo-deltas.wno` — the demo extraction (§11), runnable
-- `wno.py` — front door: `python3 wno.py replay|check|frontier|digest|basis|query|trouble|extract|merge|split|mega-replay|term-table ...` (`fold` and `mega-fold` still dispatch for one release)
+- `wno.py` — front door: `python3 wno.py replay|check|render|frontier|digest|basis|query|trouble|extract|merge|split|mega-replay|term-table ...` (`fold` and `mega-fold` still dispatch for one release)
 - `sexpr.py` — the s-expression reader/printer every script shares
 - `replay.py` — the replay: log → graph, stats; `python3 replay.py LOG.wno [--snapshot] [--upto N] [--yield-curve]`
 - `check.py` — the check: validation report, exit 1 on errors; `python3 check.py LOG.wno [--upto N]`
 - `fold.py`, `mega-fold.py` — deprecated shims for one release (`fold.py` prints replay's stats plus check's report, as before)
+- `render.py` — plain-English rendering of a log, delta or frontier, no model; `python3 render.py LOG.wno [--upto N] [--last K] [--view deltas|frontier] [--speak]` (`--speak` drops ids and symbols)
 - `frontier.py` — the frontier view; `python3 frontier.py LOG.wno [--upto N]`
 - `digest.py` — tiers and the digest; `python3 digest.py LOG.wno [--upto N]`
 - `basis.py` — the basis view; `python3 basis.py LOG.wno [--undermined | --node ID | --rests-on ID]`

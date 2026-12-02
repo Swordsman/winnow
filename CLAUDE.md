@@ -63,11 +63,12 @@ protocol that prevents replayed work:
 | `sexpr.py` | s-expression reader/printer every script shares |
 | `replay.py` | The replay: log → graph (snapshot, stats, yield curve) |
 | `check.py` | The check: validation report, exit 1 on errors |
+| `render.py` | Plain-English rendering of a log or frontier, no model |
 | `frontier.py` | Frontier view: what's still open |
 | `digest.py` | Tiers and the digest the extractor sees |
 | `basis.py` | What each conclusion rests on; holds / pending / undermined |
 | `query.py` | Query, concepts, stale, hashes views |
-| `winnow.py` | Live orchestrator: extractor → normalizer → delta log |
+| `winnow.py` | Live orchestrator: extractor → normalizer → delta log; `--goal complete\|balanced\|lean` |
 | `merge.py` / `split.py` | Cross-log merge / procedural slicing |
 | `ds` | DeepSeek CLI harness (copied from ds-worker repo) |
 | `ds-guide.md` | Operational knowledge for `ds` the help text lacks |

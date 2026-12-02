@@ -4,6 +4,8 @@ this only dispatches.
 
     wno.py replay     LOG [--snapshot] [--upto N] [--yield-curve]
     wno.py check      LOG [--upto N]        validation; exit 1 on errors
+    wno.py render     LOG [--upto N] [--last K] [--view deltas|frontier] [--speak]
+                        plain-English rendering, no model
     wno.py frontier   LOG [--upto N]        what's still open
     wno.py digest     LOG [--upto N]        the tiered window a model sees
     wno.py basis      LOG [--undermined | --node ID | --rests-on ID]
@@ -28,6 +30,7 @@ HERE = Path(__file__).resolve().parent
 COMMANDS = {
     "replay": "replay.py",
     "check": "check.py",
+    "render": "render.py",
     "frontier": "frontier.py",
     "digest": "digest.py",
     "basis": "basis.py",

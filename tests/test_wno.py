@@ -18,7 +18,7 @@ class TestWno(unittest.TestCase):
     def test_help_lists_every_command(self):
         r = run("wno.py", "--help")
         self.assertEqual(r.returncode, 0)
-        for cmd in ("replay", "check", "frontier", "digest", "basis", "query",
+        for cmd in ("replay", "check", "render", "frontier", "digest", "basis", "query",
                     "trouble", "extract", "merge", "split", "mega-replay",
                     "term-table"):
             self.assertIn(f"wno.py {cmd}", r.stdout)

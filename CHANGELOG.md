@@ -14,6 +14,12 @@ language so a problem can be traced to the change that caused it.
   new commands. `fold.py`, `mega-fold.py`, `wno.py fold` and
   `wno.py mega-fold` keep working for one release with a note on stderr;
   `fold.py`'s output is byte-identical to before.
+- Brought up from the plugin copy, where they had landed without reaching
+  this repo: `render.py` (`wno.py render`), a deterministic plain-English
+  rendering of a log, delta or frontier, with `--speak` for text-to-speech;
+  `--goal complete|balanced|lean` on winnow.py, recorded in the log header
+  as `:profile (:goal ...)` (spec §9 Goals); and the replay accepting
+  non-numeric profile values such as `:goal lean`.
 
 ## 2026-11-10
 

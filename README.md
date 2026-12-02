@@ -78,10 +78,11 @@ Tests: `python3 -m unittest discover tests`
 | Path | What |
 |---|---|
 | `winnow-spec-v0.2.md` | the specification |
-| `wno.py` | front door: dispatches `replay`, `check`, `frontier`, `digest`, `query`, `extract`, `merge`, `split`, `mega-replay`, `term-table` to their scripts |
+| `wno.py` | front door: dispatches `replay`, `check`, `render`, `frontier`, `digest`, `query`, `extract`, `merge`, `split`, `mega-replay`, `term-table` to their scripts |
 | `sexpr.py` | s-expression reader/printer shared by every script |
 | `replay.py` | the replay: log → full graph, snapshot, stats, yield curve |
 | `check.py` | validation: dangling refs, undeclared terms, off-spec values; exit 1 on errors |
+| `render.py` | plain-English rendering of a log or frontier, no model; `--speak` drops ids and symbols |
 | `fold.py`, `mega-fold.py` | deprecated names, kept one release |
 | `frontier.py` | the frontier view: what's still open |
 | `digest.py` | tiers (fire/hot/warm/cold) and the digest, the window the extractor sees |
