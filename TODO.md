@@ -312,6 +312,19 @@
       anyway), `--think low` added, cost estimates use current off-peak and
       peak prices. Flash output went from $0.28 to $0.60/M off-peak, $1.20
       peak. Joe: update ds here, ds-worker is being phased out.
+- [x] **Retire "fold" (2026-12-02).** Even narrowed to "the replay", the
+      word kept getting conflated with checking, because fold.py also
+      validated and printed "stats + validation" by default (sessions said
+      "the log folds" for "it validates"). Now `replay.py` replays (stats,
+      snapshot, yield curve) and `check.py` validates with an exit status;
+      `mega-fold.py` is `mega-replay.py`; `wno.py replay|check|mega-replay`.
+      Spec glossary, §1/§7/§9/§10/§11/Files/Appendix, README, CLAUDE.md
+      (vocabulary rule, boot step 6, file table), docs and the
+      task-ownership skill reworded; history (CHANGELOG, done items,
+      claims, the spec's example data) keeps its old wording. 260 tests.
+      Follow-up: remove the `fold.py` and `mega-fold.py` shims (and
+      `fold.py`'s old view flags) next release, after the plugin's
+      littlewing copy stops falling back to fold.py.
 - [x] **fold / frontier / digest split (2026-10-13).** "Fold" had come to
       mean three things in the docs: the replay, the open-items view, and
       the tiered window. Now one script per job behind `wno.py`:

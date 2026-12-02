@@ -2,35 +2,36 @@
 
 **Streaming semantic distillation for AI conversations.**
 
-An s-expression delta protocol over a typed semantic graph. Extraction happens *while* the conversation happens; the knowledge graph is a fold over the delta log. Named for what it does: separate grain from chaff — signal becomes nodes, noise never gets extracted.
+An s-expression delta protocol over a typed semantic graph. Extraction happens *while* the conversation happens; the knowledge graph is the delta log replayed. Named for what it does: separate grain from chaff — signal becomes nodes, noise never gets extracted.
 
 ## The idea in four lines
 
 ```
 turns ──► extractor (loose) ──► normalizer (strict) ──► delta ──► log
                 ▲                                                 │
-                └──────────────── digest ◄────── fold ◄──────────┘
+                └──────────────── digest ◄── replay ◄─────────────┘
 ```
 
-The extractor never sees the whole transcript or the whole graph — only a bounded digest plus the newest turns. Batch extraction degrades as input grows; winnow's per-step input is constant-ish, no matter how long the conversation runs. One-shot extraction of a whole conversation works too, with the fold check and a fix pass catching what degrades (spec §9).
+The extractor never sees the whole transcript or the whole graph — only a bounded digest plus the newest turns. Batch extraction degrades as input grows; winnow's per-step input is constant-ish, no matter how long the conversation runs. One-shot extraction of a whole conversation works too, with the check (`check.py`) and a fix pass catching what degrades (spec §9).
 
 ## Spec
 
 [`winnow-spec-v0.2.md`](winnow-spec-v0.2.md) — the full specification. Highlights:
 
 - **8 frames** (claim, def, question, decision, constraint, action, artifact, edge) and **8 edge types**. Closed sets.
-- **Normalization rules R1–R12**: one meaning → one form, enforced. Two extractions of the same text fold to isomorphic graphs.
-- **Delta protocol**: `add` / `update` / `supersede` / `merge` / `del` / `term` — the graph is `fold(empty, log)`; any prefix of the log is a valid earlier state.
+- **Normalization rules R1–R12**: one meaning → one form, enforced. Two extractions of the same text replay to isomorphic graphs.
+- **Delta protocol**: `add` / `update` / `supersede` / `merge` / `del` / `term` — the graph is `replay(empty, log)`; any prefix of the log is a valid earlier state.
 - **Tiers (§10, new in v0.2)**: no traditional context window. An *immediate context window* is JIT-compiled per message boundary from four temperature tiers (fire/hot/warm/cold), governed by a declared cooling profile, backed by a resolution ladder that terminates in an honest miss instead of a fabricated referent.
 - **Meta header (new in v0.2)**: `.wno` files declare their version, term-representation mode, and cooling profile. Headerless v0.1 files remain valid and default cleanly.
 
 ## Quickstart
 
-Zero dependencies. `wno.py` is the front door; each command is its own script (`fold.py`, `frontier.py`, ...) and runs the same way directly. Fold means one thing: replaying the log into the graph. The frontier and the digest are views of that graph (spec glossary):
+Zero dependencies. `wno.py` is the front door; each command is its own script (`replay.py`, `frontier.py`, ...) and runs the same way directly. Replay means one thing: replaying the log into the graph; checking a log is `check.py`. The frontier and the digest are views of that graph (spec glossary):
 
 ```sh
-python3 wno.py fold demo-deltas.wno              # fold: stats + validation
-python3 wno.py fold demo-deltas.wno --snapshot   # the whole folded graph
+python3 wno.py replay demo-deltas.wno            # replay: stats
+python3 wno.py replay demo-deltas.wno --snapshot # the whole graph
+python3 wno.py check demo-deltas.wno             # validation; exit 1 on errors
 python3 wno.py frontier demo-deltas.wno          # what's still open
 python3 wno.py digest demo-deltas.wno            # the tiered window the extractor sees
 python3 wno.py basis demo-deltas.wno             # what each conclusion rests on, and whether it holds
@@ -61,7 +62,7 @@ Merge logs from different sessions on content-hash join keys (`docs/hash-ids.md`
 python3 merge.py a.wno b.wno --out merged.wno
 ```
 
-Split is the procedural inverse-ish: slice a valid sub-log out of a folded log — topic handoffs, live/dormant archival partition, KB ingestion filtering. Seeds come from a query or explicit ids; expansion walks edges *and* payload node-refs; payload references are always closure-pulled (validity); live hard constraints ride along (§10.6); cut edges become comments; parent ids are preserved:
+Split is the procedural inverse-ish: slice a valid sub-log out of a log — topic handoffs, live/dormant archival partition, KB ingestion filtering. Seeds come from a query or explicit ids; expansion walks edges *and* payload node-refs; payload references are always closure-pulled (validity); live hard constraints ride along (§10.6); cut edges become comments; parent ids are preserved:
 
 ```sh
 python3 split.py log.wno --seed d3 --component --out cluster.wno --rest remainder.wno
@@ -77,9 +78,11 @@ Tests: `python3 -m unittest discover tests`
 | Path | What |
 |---|---|
 | `winnow-spec-v0.2.md` | the specification |
-| `wno.py` | front door: dispatches `fold`, `frontier`, `digest`, `query`, `extract`, `merge`, `split`, `mega-fold`, `term-table` to their scripts |
+| `wno.py` | front door: dispatches `replay`, `check`, `frontier`, `digest`, `query`, `extract`, `merge`, `split`, `mega-replay`, `term-table` to their scripts |
 | `sexpr.py` | s-expression reader/printer shared by every script |
-| `fold.py` | the fold: log → full graph, validation, snapshot, stats, yield curve |
+| `replay.py` | the replay: log → full graph, snapshot, stats, yield curve |
+| `check.py` | validation: dangling refs, undeclared terms, off-spec values; exit 1 on errors |
+| `fold.py`, `mega-fold.py` | deprecated names, kept one release |
 | `frontier.py` | the frontier view: what's still open |
 | `digest.py` | tiers (fire/hot/warm/cold) and the digest, the window the extractor sees |
 | `basis.py` | what each conclusion rests on (`depends` premises, `motivates` reasons): holds / pending / undermined, with the chain to the cause and the blast radius of a premise |

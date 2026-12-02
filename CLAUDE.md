@@ -50,17 +50,19 @@ protocol that prevents replayed work:
    trusting the graph.
 5. `python3 -m pytest tests/ -q` — should be green before you change
    anything.
-6. Fold the newest handoff for the semantic state:
-   `python3 fold.py sessions/<newest>.wno`
+6. Read the newest handoff's semantic state: check it, then view it:
+   `python3 check.py sessions/<newest>.wno` and
+   `python3 replay.py sessions/<newest>.wno --snapshot` (or `frontier.py`)
 
 ## Key files
 
 | File | What |
 |---|---|
 | `winnow-spec-v0.2.md` | The spec. Authoritative over all code. |
-| `wno.py` | Front door: `wno.py fold\|frontier\|digest\|query\|extract\|...` |
+| `wno.py` | Front door: `wno.py replay\|check\|frontier\|digest\|query\|extract\|...` |
 | `sexpr.py` | s-expression reader/printer every script shares |
-| `fold.py` | The fold: log → graph (replay, validate, snapshot, stats) |
+| `replay.py` | The replay: log → graph (snapshot, stats, yield curve) |
+| `check.py` | The check: validation report, exit 1 on errors |
 | `frontier.py` | Frontier view: what's still open |
 | `digest.py` | Tiers and the digest the extractor sees |
 | `basis.py` | What each conclusion rests on; holds / pending / undermined |
@@ -74,11 +76,14 @@ protocol that prevents replayed work:
 
 ## Conventions
 
-- **Vocabulary**: *fold* means replaying the log into the full graph,
-  nothing else. The *frontier* (what's still open) and the *digest* (the
-  tiered window the extractor sees) are views of the folded graph, each
-  with its own script. Never call a view "the fold"; the spec's glossary
-  defines all four words, snapshot included.
+- **Vocabulary**: *replay* means replaying the log into the full graph,
+  nothing else; *check* means validating a log. Never say "fold": the
+  word kept getting conflated with both and was retired (2026-12-02;
+  `fold.py` and `mega-fold.py` are shims for one release). The
+  *frontier* (what's still open) and the *digest* (the tiered window the
+  extractor sees) are views of the replayed graph, each with its own
+  script. Never call a view "the replay"; the spec's glossary defines
+  every word.
 - **DEEPSEEK_API_KEY**: Joe provides per session; env var only, never
   commit it, never write it to a file in the repo.
 - **Live runs**: `python3 winnow.py transcripts/X.txt --out OUT.wno
@@ -118,17 +123,17 @@ protocol that prevents replayed work:
   changes, upload again and repoint the index row. Never commit a
   `.wno` record: local copies under `sessions/` and `runs/` are
   gitignored. No session's experience gets left behind. Content goes in the graph (nodes, edges,
-  string literals), never in `;` comments: fold, merge and mega-fold
+  string literals), never in `;` comments: replay, merge and mega-replay
   drop comments, so anything that lives only in a comment is invisible
   to the system. Comments may only repeat what the graph already holds,
   like the `; id:`/`; receives:` header. After drafting the handoff,
   review it against the session asking "is there anything that got
-  left out?" — check `fold.py --snapshot` output, not the raw file —
+  left out?" — check `replay.py --snapshot` output, not the raw file —
   and add what's missing. Repeat until everything important is
   captured.
-- **Run outputs**: extractions, merges and mega-folds live in Session
+- **Run outputs**: extractions, merges and mega-replays live in Session
   Records' Runs tab. Download the ones you need under `runs/`, at
-  their old paths, before running mega-fold.py or term-table.py.
+  their old paths, before running mega-replay.py or term-table.py.
 
 ## Operating principles
 

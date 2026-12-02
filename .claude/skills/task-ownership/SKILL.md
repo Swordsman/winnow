@@ -125,7 +125,7 @@ this is the dangerous one. The wrap-up failing is symptomatic —
 attention depletion at the end means details are likely missed
 *throughout*. Don't just finish the checklist: audit the whole span of
 the work against the intent (run the tests yourself, verify the TODO
-flips, fold/validate any generated artifacts, spot-check the diffs)
+flips, check any generated artifacts with check.py, spot-check the diffs)
 expecting scattered gaps rather than a clean cutoff. Report what you
 find to the user before building on top of it.
 
