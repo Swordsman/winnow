@@ -1,12 +1,12 @@
 # winnow — open items
 
 ## Blocked on input
-- [ ] **`:modal assumed` (Joe to decide, 2026-10-13).** basis.py treats a
+- [x] **`:modal assumed` (Joe to decide, 2026-10-13).** Shipped 2026-11-01 as a claim status instead: `:status assumed`, with `(implies A C)` conditionals that basis.py discharges (CHANGELOG; claims/failures-assumptions-types.md). Flipped 2026-12-02 by audit; the original question follows. basis.py treats a
   `:modal may` premise as a hedge, so whatever rests on it is pending. A
   stated assumption ("assuming X...") is a different stance from "X may
   be so", but spec §3 closes `:modal` at must/should/may/can. Add
   `assumed` there, add an epistemic key beside `:modal`, or keep `may`?
-- [ ] **Failure frame (design, Joe 2026-10-13).** A ninth frame, `failure`,
+- [x] **Failure frame (design, Joe 2026-10-13).** Shipped 2026-11-01 as failure-record claims `(fails THING KIND)` plus the trouble view, not a ninth frame (CHANGELOG; claims/failures-assumptions-types.md). Flipped 2026-12-02 by audit; the original design note follows. A ninth frame, `failure`,
   for something that went wrong: what happened is the node (provenance
   via `:src`), its kind is a `:mode` term from the registry
   (miscommunication, wrong-assumption, instruction-violation,
@@ -24,7 +24,7 @@
   the false "uploads can't be compressed" claim (wrong-assumption), the
   normalizer crash on a dangling key (tool-failure), "fold" meaning three
   things (miscommunication).
-- [ ] **Extractor guidance for premises.** basis.py is only as good as the
+- [ ] **Extractor guidance for premises.** (2026-12-02: supposition and failure guidance shipped in the extractor prompt on 2026-11-01; the general premise line below did not, and no live run has measured either.) basis.py is only as good as the
   `depends`/`motivates` edges the extractor writes. Candidate prompt line:
   when someone reasons from a premise ("since X", "assuming X", "if X
   then"), record the conclusion and a `depends` edge to the premise. A
@@ -312,6 +312,19 @@
       anyway), `--think low` added, cost estimates use current off-peak and
       peak prices. Flash output went from $0.28 to $0.60/M off-peak, $1.20
       peak. Joe: update ds here, ds-worker is being phased out.
+- [x] **Retire "fold" (2026-12-02).** Even narrowed to "the replay", the
+      word kept getting conflated with checking, because fold.py also
+      validated and printed "stats + validation" by default (sessions said
+      "the log folds" for "it validates"). Now `replay.py` replays (stats,
+      snapshot, yield curve) and `check.py` validates with an exit status;
+      `mega-fold.py` is `mega-replay.py`; `wno.py replay|check|mega-replay`.
+      Spec glossary, §1/§7/§9/§10/§11/Files/Appendix, README, CLAUDE.md
+      (vocabulary rule, boot step 6, file table), docs and the
+      task-ownership skill reworded; history (CHANGELOG, done items,
+      claims, the spec's example data) keeps its old wording. 260 tests.
+      Follow-up: remove the `fold.py` and `mega-fold.py` shims (and
+      `fold.py`'s old view flags) next release, after the plugin's
+      littlewing copy stops falling back to fold.py.
 - [x] **fold / frontier / digest split (2026-10-13).** "Fold" had come to
       mean three things in the docs: the replay, the open-items view, and
       the tiered window. Now one script per job behind `wno.py`:

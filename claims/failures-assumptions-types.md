@@ -46,3 +46,14 @@ adversarial workflow before pushing.
 
 ## progress (2026-11-01T17:39Z)
 - Unreviewed implementation parked on branch ccr-5eed05a4-xvny6x-wip (failure + assumptions done, types partial), designs in claims/designs/. Finishing types and reviewing via one DeepSeek pro call (bundle in, patch + findings + digest out to disk). Liveness: dead after 2026-11-02T12:00Z.
+
+## completion
+- completed: 2026-12-02T11:13Z (by audit; the claimant session, session_013ezpsWi4jSfkyQzeS687YL, is dead)
+- audited by: session_01Mva76Y52qmRqyy4uzEnBTa, while doing claims/rename-fold-to-replay.md, at Joe's request to leave nothing dangling
+- outcome: items 1-3 matched in substance, with designs different from the TODO sketches: failures are claims `(fails THING KIND)` with a trouble view (trouble.py), not a ninth frame; assumptions are `:status assumed` claims plus `(implies A C)` conditionals that basis.py discharges, not a `:modal` value; typed relations are `:sig` slots on relation terms (normalizer checks and swaps, validation warns). CHANGELOG 2026-11-01 records all three; commits 7dbb34e, 4333aaa, 7bc2a13 on main via PR #15. Item 4 partly: the extractor prompt gained supposition and failure guidance; the general premise line ("since X" -> depends edge) was not added.
+- hiccups: the TODO items for the failure frame and for `:modal assumed` were never flipped though the work shipped (flipped now, with notes); the premises item stays open, annotated. The parked branch ccr-5eed05a4-xvny6x-wip is fully merged (0 ahead of main). The TODO's "measure on a live run before adopting" for prompt changes was not done for the supposition/failure guidance.
+- checklist:
+  - tests green: yes at audit time (253 passed; 1 environment-only failure, as above)
+  - TODO.md flipped: no by the claimant; yes by this audit
+  - handoff updated: unknown (no handoff for this work is indexed as complete)
+  - pushed: yes

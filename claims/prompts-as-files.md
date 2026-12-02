@@ -47,3 +47,14 @@
   (provider-api-library, then the plugin copy).
 - Open question for Joe: fix the upstream repos (then re-copy) or only
   the plugin copies, which the next sync would overwrite.
+
+## completion
+- completed: 2026-12-02T11:13Z (by audit; the claimant session, session_013ezpsWi4jSfkyQzeS687YL, is dead)
+- audited by: session_01Mva76Y52qmRqyy4uzEnBTa, while doing claims/rename-fold-to-replay.md, at Joe's request to leave nothing dangling
+- outcome: winnow's part matched. ds has `--task-file` and `--system-file`; winnow's deepseek client writes both prompts to files and passes them (winnow.py:336); ds-guide.md has "Prompts go in files, never on the command line"; ds self-calls go through `_call_self` with tests/test_ds.py (that test needs the openai package to import ds). Commit b4f187f on main.
+- hiccups: the confirmed argv cases outside winnow were not fixed here: term_capture broker.py and ai-coop (tmux send-keys), shellcrawl explore.py, taskdagger washing_machine.py, token-counter SKILL.md, term-capture PEER_MESH_ARCHITECTURE.md, and deepseek-api SKILL.md + scripts/deepseek.sh (provider-api-library). The open question for Joe stands: fix the upstream repos and re-copy, or the plugin copies only. Not verified here whether any of them were fixed since.
+- checklist:
+  - tests green: yes for winnow at audit time (the ds test needs openai installed)
+  - TODO.md flipped: not applicable (no TODO item named this work)
+  - handoff updated: unknown
+  - pushed: yes
