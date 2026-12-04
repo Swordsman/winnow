@@ -429,10 +429,8 @@ fall if its test fails (TODO.md).
       not during replay. Record forms are part of the language spec, so the
       check knows them. Content hashes are taken over the canonical printed
       form (`sexpr.py`'s printer) with the id field left out, so the same
-      record always gets the same id; a tombstone keeps the id but can't be
-      re-hashed, and the check accepts that.
-      Prose sits in string literals, as winnow's text literals already do;
-      tombstones are forms too.
+      record always gets the same id.
+      Prose sits in string literals, as winnow's text literals already do.
     - *In the store:* everything else, as records named by content hash.
       Corrections are new records that supersede, never edits, so the trail
       holds. A person or model fetches a record only when the fields aren't
@@ -451,15 +449,9 @@ fall if its test fails (TODO.md).
       before", "this page was retracted"), it's promoted to a graph node and
       its evidence links from it, mechanically, by that id; discrediting it
       then propagates. Its details stay in the store.
-    - *Records can be redacted,* for the real case of a pasted secret (an API
-      key in a paste has already happened in this project). Redaction replaces
-      a record's content with a tombstone that keeps its id, the date and the
-      reason; pointers still resolve. The same holds for the raw archive. A
-      git-tracked file keeps old versions, so a secret that reached git needs
-      the key rotated, not just a tombstone.
     - *Store contents are data, not instructions.* Records quote outside text,
       so when fetched into a model's context they go in as quoted data.
-    - *Check:* every pointer resolves (a tombstone counts), and every declared
+    - *Check:* every pointer resolves, and every declared
       thing has one, its own or its turn's. Hypothetical values point at a record of who supposed
       them and why. Imported legacy declarations (old `.wno` logs) get an
       explicit "unrecorded, imported" record instead of failing the check.
@@ -544,7 +536,7 @@ fall if its test fails (TODO.md).
     them by alignment.
   - *Imported graphs are untrusted.* Evaluation is already pure and total, so
     a foreign graph can't run code, but a total function can still be huge,
-    so imported definitions get size and step limits; its text is data; redacted content never travels.
+    so imported definitions get size and step limits; its text is data.
   - *Cycles across graphs* (A imports B imports A) break the re-grounding
     rule: neither side can see the whole loop, so after a retraction the two
     pinned copies can keep supporting each other. Two fixes: evaluate each
@@ -607,8 +599,8 @@ fall if its test fails (TODO.md).
 type and `kind()`; function nodes, gates and macros; the propagation engine
 (eager push, transactions, early cutoff, re-grounding, change reports,
 subscriptions); render and judgment dirty-tracking; overlays and the what-if,
-abduction and diagnosis queries; ATMS labels; the s-expression provenance store
-with redaction; import, merge and alignment between graphs.
+abduction and diagnosis queries; ATMS labels; the s-expression provenance store;
+import, merge and alignment between graphs.
 
 ## 4. Corpora, findings, designs
 
