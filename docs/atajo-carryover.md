@@ -112,21 +112,35 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
   non-foundational evidence (winnow's non-cascading `supports`) needs its own
   value.
 - **Extended (Joe, same day): each bit becomes a balanced trit.** A link is a
-  pair `(support counter)`, each −1 (explicitly not), 0 (asked, unsure) or +1
-  (yes): nine values. A missing link still means "never asked". `(- -)` means
-  ruled out: checked, and it neither supports nor counters. Belnap's four
-  values are the projection "+1 or not" on each axis. Notes from my analysis:
-  - **It fits Jev exactly.** A Noul probability maps to a trit with two
-    thresholds (above hi → +1, below lo → −1, between → 0), so Jev's uncertainty
-    band is stored as structure, not as a scalar (graduation principle holds).
-  - **The logic becomes arithmetic.** On −1 < 0 < +1, Kleene AND is min, OR is
-    max, NOT is unary minus, per axis.
-  - **Ruled-out links prune.** Selection drops `(- -)` candidates, and Jev is
-    asked again only about 0s, when a decision actually needs them.
-  - **Conflicts stay visible by keeping each judgment separate.** A trit can't
-    hold "one judge says +1, another says −1". So each judgment of a link (the
-    author's, Jev's) is stored with its `:by`, and the function combining them
-    decides and flags a disagreement.
+  pair `(support counter)`. Each axis is a Kleene truth value of one
+  proposition ("X is a foundation of Y", "X counters Y"): +1 established yes,
+  −1 established no, 0 not established. That's nine values. A missing link is
+  just `(0 0)`; whether anyone asked is cache and provenance, map-side, not a
+  tenth value. Ruled out is per axis: support −1 rules X out as a foundation of
+  Y, counter −1 rules it out as a counter, and `(- -)` is both. Notes from my
+  analysis (corrected after Joe's review):
+  - **The logic is the same construction one level up.** Belnap's four values
+    are the twist product of the booleans; these nine are the twist product of
+    Kleene's three values (Kalman, Vakarelov). On −1 < 0 < +1: AND = (min of
+    supports, max of counters); OR = (max of supports, min of counters); NOT
+    swaps the axes. NOT is not unary minus: −(+1, 0) = (−1, 0) would turn
+    "supports" into "established not a foundation", which is a different claim
+    from "counters".
+  - **Belnap is a projection:** map +1 to 1 and anything else to 0, per axis.
+    Lossy; the ternary keeps what the projection drops.
+  - **Jev:** a Noul probability maps to a trit with two thresholds (above hi
+    gives +1, below lo gives −1, between gives 0), so the uncertainty band is
+    stored as structure (graduation principle holds). The thresholds need
+    fitting: the atoms run showed many moderate probabilities.
+  - **Link values aren't selection relevance.** These axes describe how one node
+    bears on another. A turn can be needed for a new message (it defines a term
+    the message uses, say) with every link it has at `(- -)`. Ruling out
+    foundations doesn't rule out turns.
+  - **Disagreeing judges are a different thing from `(+ +)`.** `(+ +)` says X
+    both supports and counters Y. The author saying +1 and Jev saying −1 on the
+    same axis is a conflict between judgments, which one trit can't hold. Store
+    each judgment with its `:by` and let the combining function decide and flag
+    it, or make each axis a Belnap value per judgment set.
   - **Equivalence stays decidable:** 9^k truth-table rows for arity k.
   - **Notation:** `(+ -)`, `(0 +)` and so on, compact in s-expressions.
 - **Logic lives in function nodes.** AND, OR, all, any, at-least-N, parity, and
