@@ -114,9 +114,17 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
 - **Extended (Joe, same day): each bit becomes a balanced trit.** A link is a
   pair `(support counter)`. Each axis is a Kleene truth value of one
   proposition ("X is a foundation of Y", "X counters Y"): +1 established yes,
-  −1 established no, 0 not established. That's nine values. A missing link is
-  just `(0 0)`; whether anyone asked is cache and provenance, map-side, not a
-  tenth value. Ruled out is per axis: support −1 rules X out as a foundation of
+  −1 established no, 0 not established. That's nine values, plus a state that is not
+  a value: **no link (∅)**, which is not `(0 0)` (Joe). `(0 0)` is a link that
+  exists, where nothing is established yet; ∅ is no link at all. The difference
+  is structural, not a value: by the graduation principle, whether an edge
+  exists is territory (§6: two extractors either both emit an edge or they
+  don't). It changes evaluation: a `(0 0)` input to an AND caps its support at
+  0, while ∅ isn't an input at all. It changes what to do next: ∅ means decide
+  whether to ask; `(0 0)` means a better question or a better judge is needed.
+  And it is the framework's Revise table: ∅ is "missing", a −1 or a counter is
+  "wrong", `(0 0)` is present but unsettled. Whether Jev was asked and landed
+  in its unsure band is provenance on a `(0 0)` link. Ruled out is per axis: support −1 rules X out as a foundation of
   Y, counter −1 rules it out as a counter, and `(- -)` is both. Notes from my
   analysis (corrected after Joe's review):
   - **The logic is the same construction one level up.** Belnap's four values
