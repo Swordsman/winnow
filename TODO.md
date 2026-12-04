@@ -109,8 +109,18 @@
     agent-web atoms run) is the reason to carry it: likely useful for
     arc/spoke segmentation. Revisit once atajo's core exists. §9 decision 6.
   - [ ] **Test A7 (selection by dependency and scope walk).** A test, not a
-    ruling (Joe, 2026-12-04). Planned in the carry-over doc: selection by Need
-    structure against the agent-web labels.
+    ruling (Joe, 2026-12-04). Method: give the agent-web selective-context
+    conversation Need structure (dependencies between steps, scopes for
+    constraints; the one-shot winnow log has 0 action-to-action `depends`,
+    so it has to be authored), select context by walking it, and score
+    recall@3/5/8 against `labels5_*` and `labels4_*` with agent-web's
+    `score_atoms.py` scoring. Baseline to beat: recency, 0.53 at 8 turns on
+    the 10 targets (`notes/jev-atoms.md`).
+  - [ ] **Pastes, deferred (Joe, 2026-12-04: cross that bridge when we come to
+    it).** A block the user pastes but didn't write (log, email, doc, code,
+    error output) has no path into the graph. Idea on record, not decided:
+    archive it raw (A5), the replier types the parts it relies on (decision
+    12), Jev decodes only what something references. §9 decision 10.
 - [x] **Rung 4 / global KB wiring (2026-07-24, done 2026-07-25).**
   `Resolver` now takes an optional `global_kb` graph; queries that miss
   all session rungs (0–3) check the KB graph at rung 4 before declaring

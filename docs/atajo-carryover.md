@@ -9,12 +9,12 @@ findings, the process, and everything outside this repo that depends on winnow.
 | # | Premise | Source |
 |---|---|---|
 | A1 | When we control the generator, the LLM writes only the deconstructed form; the text the user sees is rendered from it by code. No extraction of assistant text; the text can't drift from the structure. | Joe |
-| A2 | User messages (text we don't generate) are decoded by Jev plus code. No LLM extractor. Jev can't write, so a decoded user node is the user's own text plus Jev-typed values (frame, stance, links), not a canonical proposition. | Joe; the consequence is mine |
+| A2 | User messages (text we don't generate) are decoded by Jev plus code. No separate LLM extractor; the replier's own reading, made in the call it's already making, is kept as a second opinion (decision 12). Jev can't write, so a decoded user node is the user's own text plus Jev-typed values (frame, stance, links), not a canonical proposition. | Joe; the consequence is mine |
 | A3 | A conversation is a code file compiled incrementally: message 1 alone, each later message against the compiled state, never against earlier raw text. | Joe |
 | A4 | Needs graph (problem-solving navigation): Need tuple, moves, terminal outcomes, expected and proposed paths, a frontier of open Needs. | Joe |
 | A5 | Raw text stays the source; the compiled state is a cache, rebuilt from source when it conflicts. Unknown names in message 1 are imports. | my proposal (also the K3 design's L0 archive) |
 | A6 | Jev translates language into values with single-step closed questions; code does all the reasoning. | Joe |
-| A7 | Context selection is a dependency and scope walk in code; scope and shadowing replace superseding judgments. | my proposal, not yet agreed |
+| A7 | Context selection is a dependency and scope walk in code; scope and shadowing replace superseding judgments. | my proposal; to be tested, not ruled on (Joe); test in TODO.md |
 
 Legend: **carry** as is, **adapt** (keep the idea, change the form), **decide**
 (a real choice for Joe), **drop**. Every verdict is my recommendation, not a
@@ -401,10 +401,17 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
       (data that pointers resolve to, never changing a value); and a graph
       that's valid without them (a pointer is an external reference until
       the store is present; the check that pointers resolve runs when it
-      is). Content hashes are taken over the canonical printed form
-      (`sexpr.py`'s printer), so the same record always gets the same id.
+      is). Records may sit anywhere in the combined file, before or after
+      what points at them: they're inert, so pointers resolve after loading,
+      not during replay. Record forms are part of the language spec, so the
+      check knows them. Content hashes are taken over the canonical printed
+      form (`sexpr.py`'s printer) with the id field left out, so the same
+      record always gets the same id; a tombstone keeps the id but can't be
+      re-hashed, and the check accepts that.
       Prose sits in string literals, as winnow's text literals already do;
-      tombstones and person records are forms too, in their own files.
+      tombstones and person records are forms too, person records in their
+      own file, so dropping in the main provenance file never carries
+      contact details.
     - *In the store:* everything else, as records named by content hash.
       Corrections are new records that supersede, never edits, so the trail
       holds. A person or model fetches a record only when the fields aren't
@@ -646,8 +653,8 @@ frozen (read-only, imported by atajo) once atajo replaces it.
 7. `.wno` compatibility: read directly or convert once?
 8. Winnow's future: maintained beside atajo, or frozen?
 9. Repo: a new `atajo` repo (winnow archived with a pointer), or rename winnow?
-10. Pastes (a block the user pastes into a message but didn't write: a log, an email, a doc, code, error output): how do they get into the graph? With 12 settled, a likely answer: archive the paste raw (A5), the replier types the parts it relies on, and Jev decodes only what something references. Open.
-11. The digest's two jobs (T3): the replier needs (a) the names and ids it may link to, so its deltas connect, and (b) the content relevant to this message. One rendering, or two parts? Candidate: one rendering at two densities, selected nodes in full and every other linkable node as id plus short label (winnow's tiers). Open.
-12. May the replier's deltas also type and link the user's message (T4)? **Yes** (Joe, 2026-12-04): it takes load off Jev and can act as a second opinion on Jev's reading. Both readings are kept, each with its own channel; where they disagree the result is a glut, which diagnosis handles.
+10. Pastes (a block the user pastes into a message but didn't write: a log, an email, a doc, code, error output): how do they get into the graph? **Deferred** (Joe, 2026-12-04: cross that bridge when we come to it); the idea on record is in TODO.md.
+11. The digest's two jobs (T3): the replier needs (a) the names and ids it may link to, so its deltas connect, and (b) the content relevant to this message. One rendering, or two parts? Candidate: one rendering at two densities, selected nodes in full and a bounded set of other linkable nodes as id plus short label (winnow's tiers). The linkable list can't be the whole graph, which grows without bound; a name the replier uses that isn't shown is resolved by name (A3, winnow's resolution ladder, ending in an honest miss). Open.
+12. May the replier's deltas also type and link the user's message (T4)? **Yes** (Joe, 2026-12-04): it takes load off Jev and can act as a second opinion on Jev's reading. Both readings are kept as separate declarations, each with its own channel, combined by the knowledge join (support from either, counter from either): agreement changes nothing, disagreement is a glut, and diagnosis can name "misread" by channel. Timing: Jev's reading exists before the reply and drives selection; the replier's lands with the reply. If it disagrees in a way that changes what selection would have picked, the reply's own context is a consumed render on a changed basis, and gets flagged.
 13. Provenance format: **s-expressions** (Joe, 2026-12-04), droppable in beside the graph and still valid and homoiconic (see the provenance bullet). Still open: where the files live, and whether the field sets (role, basis, channel) are right.
 14. Combining graphs: import pinned with logged updates by default, merge on demand? And where shared alignments live (importing graph or bridge graph)?
