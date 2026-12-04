@@ -129,9 +129,35 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
   still watched.
   And it is the framework's Revise table: ∅ is "missing", a −1 or a counter is
   "wrong", `(0 0)` is present but unsettled. Jev landing in its unsure band
-  produces no evidence, so the link stays `(0 0)`; the attempt is provenance. Ruled out is per axis: support −1 rules X out as a foundation of
-  Y, counter −1 rules it out as a counter, and `(- -)` is both. Notes from my
+  produces no evidence, so the link stays `(0 0)`; the attempt is provenance. Per axis, −1 is established: support −1 means X is not a
+  foundation of Y. `(- -)` on a tracked link is an anomaly, not a benign
+  "unrelated" (see below). Notes from my
   analysis (corrected after Joe's review):
+  - **Reading the nine states (Joe).** A tracked link is expected to resolve
+    to clean support `(+ -)` or clean counter `(- +)`: the axes are expected to
+    be opposite. `(+ +)` and `(- -)` are anomalies, "something isn't adding up,
+    find out how this happened": a glut, or a link that bears neither way, so
+    the reason it was linked was wrong (unrelated pairs are ∅, not `(- -)`).
+    `(0 0)` is a bookmark: watch for evidence, or seek it. A single 0 is a
+    lean that implies, without proving, the opposite of the other axis:
+    `(+ 0)` and `(0 -)` lean to `(+ -)`; `(0 +)` and `(- 0)` lean to `(- +)`.
+    Whether to act now or later is priority, which is a separate thing from
+    the state. In code (my sketch):
+    ```python
+    def implied(s, c):   # the lean, completed; anomalies and bookmarks unchanged
+        return (s if s else -c, c if c else -s)
+    def kind(s, c):
+        t = s + c        # 0: consistent or empty; ±1: one axis open; ±2: anomaly
+        if abs(t) == 2: return "anomaly-glut" if t > 0 else "anomaly-gap"
+        if abs(t) == 1: return "lean"           # implied(s, c) says which way
+        return "bookmark" if s == 0 else "resolved"
+    ```
+    Priority can come from the graph: an anomaly or bookmark on a fire or hot
+    node (an active Need's foundation) is now; one on a warm or cold node is
+    later. Investigating an anomaly reads each judgment's `:by`, which is
+    another reason to keep judgments separate. A lean also says which question
+    to ask next, and what answer to expect: for `(+ 0)`, ask the counter axis
+    and expect −1; a +1 turns it into an anomaly.
   - **The logic is the same construction one level up.** Belnap's four values
     are the twist product of the booleans; these nine are the twist product of
     Kleene's three values (Kalman, Vakarelov). On −1 < 0 < +1: AND = (min of
