@@ -379,6 +379,21 @@ fall if its test fails (TODO.md).
       and diagnosis should offer it alongside. Judgment conflicts (two
       judges, same axis) get diagnosed the same way, one level down: which
       judgment to retract, weighed by basis and channel.
+    - *What diagnosis may never drop (Joe, 2026-12-04).* One true axiom,
+      cogito. Beside it, pragmatic axioms: maybe not necessarily true, but
+      denying them leaves no toolset to reason with (logic and arithmetic,
+      rationality, common sense, the world is real, more exists than this
+      moment). In atajo they aren't declarations, so they never appear in a
+      hitting set. They live in the machinery: logic and arithmetic are the
+      evaluation rules (gates, fixpoint), the past existing is the log and
+      the raw archive (A5), the world being real is what the observed role
+      means. Consequence: if no explanation survives without giving one up,
+      the graph is wrong somewhere else (a missing link, two senses fused,
+      a bad observation), and diagnosis says so instead of offering it.
+      Everything else declared is retractable and ranked by cost:
+      hypothetical < assumed < judged < observed. Specific common-sense
+      facts are not pragmatic axioms: they come from judges (Jev, the
+      replier) and are retractable like any judgment.
     - *What to measure next.* Any node, base or derived, whose value differs
       across the surviving explanations can be measured (GDE probes in-between
       points). Without probabilities, "splits the explanations most evenly" is
