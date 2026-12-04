@@ -306,8 +306,35 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     that produce it ("nogoods"), which is "find out how this happened" done by
     code. Worst case exponential in the number of assumptions, so compute it on
     demand when a glut appears rather than for every value.
+  - **What-if and explain (Joe).** Base values get a provenance: *assumed*
+    (beliefs, axioms; retractable), *observed* (evidence, measurements; dated,
+    re-checkable), or *hypothetical* (a "suppose"). Unmeasured base nodes sit at
+    `(0 0)`; derived nodes are determined by their parents. Three queries:
+    - *Forward what-if:* "suppose Y = v". Run the change as a transaction in an
+      overlay that's never committed; its change report is the answer. Kept
+      scenarios become named overlays (ATMS environments hold many at once).
+    - *Backward (abduction):* "suppose Z looked like v; what could produce
+      that?" Find the assignments of the open axes on unmeasured base nodes
+      that propagate to Z = v and contradict no evidence. It's the same
+      enumeration supervaluation already does (completions of the 0 inputs),
+      run as a search. Report minimal explanations (fewest values set), ranked
+      by how many leans they overturn, since the full list explodes (9^k).
+      Structural doubt fits too: alternative function definitions for a node
+      are just another choice in the search.
+    - *Diagnosis:* when no assignment fits the evidence, the axioms conflict;
+      return the minimal sets of assumptions to drop (de Kleer and Williams'
+      GDE). Evidence can be wrong as well, so it can be listed as retractable
+      at a higher cost.
+    - *Payoff: what to measure next.* The unmeasured node whose value splits the
+      surviving explanations most evenly is the next measurement, which is how
+      a `(0 0)` bookmark gets prioritized.
+    - *Limits:* this says what's possible, not how likely; likelihoods need
+      probabilities on base values (a Bayes net, or Jev Scores). Search is
+      NP-hard in general, but the free variables are few here; brute force
+      with propagation pruning first, a solver (answer set programming via
+      clingo, or CP-SAT) if it ever needs one.
 - **Logic lives in function nodes.** AND, OR, all, any, at-least-N, parity, and
-  arbitrary positional conditions are functions over the four values. Each
+  arbitrary positional conditions are functions over the nine values. Each
   function is declared once in the graph and applied by gate nodes that hold no
   content. Code evaluates; Jev supplies only the leaf bits (A6). Default when a
   node has several foundations and no gate: AND, the safer error.
