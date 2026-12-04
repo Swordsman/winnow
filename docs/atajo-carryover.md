@@ -431,42 +431,67 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
   hash ids, `merge`, mega-replay and global KB are the starting point.
   - *Two ways to combine.* **Import:** A uses B's exported values without
     copying B; inside A they're declared values with channel "imported" and a
-    pointer to B's version. B's internals stay opaque, so abduction and
-    diagnosis in A stop at the interface. **Merge:** union the graphs into
-    one; everything becomes searchable, at the cost of size. Import is the
+    pointer to B's version. Each export carries a summary of its own
+    provenance (role and basis of what it rests on) and its basis ids (the
+    ids of B's base declarations behind it, not their content; the ATMS
+    label), and comes only from B's committed state, never from an overlay.
+    Basis ids are pointers, not content; a private graph can salt them,
+    giving up dedupe against it.
+    B's internals otherwise stay opaque, so abduction and diagnosis in A
+    stop at the interface. **Merge:** union the graphs into
+    one, aligned nodes identified (below); everything becomes searchable, at the cost of size. Import is the
     default; merge is for when the reasoning has to cross the boundary.
   - *Pinned, with live updates logged.* An import is pinned to a version of B,
     so A's replay stays reproducible. B's change report (above) is the
     update feed: A subscribes to its imports, and taking an update is itself
     a declared change in A's log (new version, new values), which then
     propagates in A with its own change report. Live behaviour without
-    breaking replay.
+    breaking replay. Early cutoff ends update chains: an update that changes
+    no exported value sends nothing on.
   - *Alignment is the hard part, and it's the same logic.* Deciding that A's
-    `x` and B's `y` are the same thing is a declared link with a trit-pair
-    value: `(+ −)` same, `(− +)` different, `(0 0)` a candidate worth
-    checking, and a glut `(+ +)` means polysemy: one name, two senses, so
-    split it (winnow's sense-qualified terms, `tap/faucet`). Identical content
-    hashes are strong candidates, not automatic matches: "the tests pass" in
-    two graphs is the same text about different tests. Only nodes whose
-    referents are explicit can align by hash alone; everything else is
-    judged, which suits Jev
-    (one question, "do these two describe the same thing?") and gets a
-    provenance record like any declaration. Alignments live in the importing
-    graph, or in a bridge graph when many graphs share them.
-  - *Conflicts are fine.* If A and B disagree, combining them gives gluts,
-    and diagnosis traces them to each graph's assumptions. A whole graph can
-    be a source node, so discrediting it propagates.
+    `x` and B's `y` are the same thing is a declared relation (not a support
+    link) using the same pair values, here evidence for and against
+    sameness: `(+ −)` same, `(− +)` different, `(0 0)` a candidate worth
+    checking. A glut `(+ +)` is often polysemy, one name with two senses, so
+    split it (winnow's sense-qualified terms, `tap/faucet`), though it can
+    also be judges disagreeing. The alignment's value gates the flow: by
+    default only a `(+ −)` alignment lets y's value reach x, so retracting an
+    alignment retracts its consequences by ordinary propagation.
+  - *Alignment never rewrites.* Ids are computed from each graph's own form;
+    alignment is a relation over ids, so aligned nodes are identified, not
+    destructively merged. Ids stay stable and a retracted alignment separates
+    the nodes again. Aligning terms (the symbol table: `:canon`, canon-map)
+    is a level below aligning claims and carries over to every claim that
+    uses the term.
+  - *Where alignments come from.* Identical content hashes are strong
+    candidates, not automatic matches: "the tests pass" in two graphs is the
+    same text about different tests. Only nodes whose referents are explicit
+    align by hash alone; everything else is judged, which suits Jev (one
+    question: "do these two describe the same thing?"), and every alignment
+    gets a provenance record like any declaration. Alignments live in the
+    importing graph, or in a bridge graph when many graphs share them.
+  - *Conflicts are fine.* If A and B disagree, combining them gives gluts.
+    Under merge, diagnosis traces them down to each graph's assumptions;
+    under import it stops at the imported values (their basis ids say where
+    in B to look, if B can be opened). A whole graph can be a source node, so discrediting it propagates.
   - *Watch for double counting.* If A and B both rest on the same evidence,
     combining them must not count it twice. AND and OR are min and max, so
     they're immune (x AND x = x), but at-least-N counts the same evidence
     twice and parity flips on a duplicate. Content hashes only catch literal
     copies; the same observation recorded independently in A and B gets two
     different records. So "same evidence?" is an alignment question too,
-    asked of evidence records, and gates that count dedupe by the aligned
-    identity.
-  - *Functions are namespaced, compared by hash.* Two graphs can define
-    `majority` differently; a call names its graph, and definitions with the
-    same truth table are interchangeable (equivalence is decidable).
+    asked of evidence records. Under import A can't see what B's exports
+    rest on except through their basis ids, which is what makes the check
+    possible; gates that count dedupe by the aligned identity.
+  - *Functions are namespaced, compared by truth table.* Two graphs can define
+    `majority` differently; a call names its graph, and definitions of small
+    arity with the same truth table are interchangeable (9^k rows: fine for
+    small k, impractical for large).
+  - *Conventions travel with exports.* Values only mean the same thing under
+    the same conventions: the lean policy (which way an open axis leans), the
+    ∅ presumption, the function library. An export states the conventions it
+    was computed under; a mismatch is converted where a rule exists and
+    flagged where not.
   - *Different kinds of graph plug together the same way.* A Need's
     acceptance test can be an imported node from an evidence graph; a plan
     graph imports what a knowledge graph exports. The want-ads board
@@ -474,14 +499,20 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     bookmarks are its wants, its exports are its offers, and Jev matches
     them by alignment.
   - *Imported graphs are untrusted.* Evaluation is already pure and total, so
-    a foreign graph can't run code; its text is data; its person records and
-    redacted content never travel (exports carry pointers, not private
+    a foreign graph can't run code, but a total function can still be huge,
+    so imported definitions get size and step limits; its text is data; its
+    person records and redacted content never travel (exports carry pointers, not private
     records).
   - *Cycles across graphs* (A imports B imports A) break the re-grounding
     rule: neither side can see the whole loop, so after a retraction the two
-    pinned copies can keep supporting each other. Detect cycles in the import
-    graph and evaluate each cyclic group merged (at least the loop's nodes);
-    acyclic imports stay as imports.
+    pinned copies can keep supporting each other. Two fixes: evaluate each
+    cyclic group merged (at least the loop's nodes), or, where a graph can't
+    be opened, use the basis ids: each graph treats its imports as bases, so
+    expand imported ids through their exporters' labels; a value whose
+    expansion never reaches a non-imported base is ungrounded and drops to
+    0. Acyclic imports stay as imports.
+    Basis ids are ATMS labels, worst case exponential, so they're computed
+    for exported values only.
 - **Logic lives in function nodes.** AND, OR, all, any, at-least-N, parity, and
   arbitrary positional conditions are functions over the nine values. Each
   function is declared once in the graph and applied by gate nodes that hold no
