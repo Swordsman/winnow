@@ -164,6 +164,19 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
         if 0 in (s, c):        return "lean"
         return "resolved"
     ```
+    **A 0 is an open question about bearing** (Joe's question, 2026-12-04).
+    The link is the question, so no separate question node is needed; the
+    frontier lists open link axes next to open question nodes. Every 0 axis is
+    a question, but not every question is a link ("what do we name it?").
+    The question is addressed to evidence: who answers (Jev, the author, a
+    check, the human) and when is routing and priority. Its lifecycle is
+    winnow's question lifecycle: it closes by becoming ±1 (answered) or by being
+    dropped. Dropped must be recorded on the link, not silently turned into ∅,
+    or "we tried and gave up" reads as "never considered" and gets asked again.
+    A lean's implied value is an expectation, not an assumption, until
+    something reasons from it. Gates evaluate the actual 0; if code ever uses
+    the implied value, whatever rests on it reads pending, the way winnow's
+    basis treats an assumed claim.
     A lean also says which question to ask next and what answer to expect: for
     `(+ 0)`, ask the counter axis and expect −1; a +1 makes it a glut.
   - **The logic is the same construction one level up.** Belnap's four values
