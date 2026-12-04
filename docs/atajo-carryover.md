@@ -349,6 +349,42 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
       among the answers. Dropping assumptions isn't the only response to a
       glut: splitting the node (two senses fused into one) stays available,
       and diagnosis should offer it alongside.
+  - **How each declared value was decided: a side store (Joe).** Auditability
+    needs the full account (method, reasoning, URLs, who said it, how to reach
+    them), but that's prose and would bloat the graph. Split by one rule:
+    *what code reasons on lives in the graph; what only gets read on demand
+    lives in the store.*
+    - *In the graph:* provenance class (assumed / observed / hypothetical), a
+      date (re-check rules need it), a method tag from a small closed set
+      (stated by the user, measured, test run, model-judged, cited), and one
+      short pointer into the store. These feed diagnosis (what a value costs
+      to retract) and staleness, so they can't be off-graph.
+    - *In the store:* everything else, as append-only records named by content
+      hash. A correction is a new record that supersedes, never an edit, so
+      the audit trail holds. Fetched only when someone asks "why", or when
+      diagnosis has to weigh retracting it.
+    - *Only declared values need records.* A derived value's account is the
+      graph itself (its parents plus the function hash), so the store stays
+      proportional to the axioms and evidence, not to the graph.
+    - *Much of it writes itself.* A value Jev judged already has its account
+      as its cache key (question, criteria, input hash, model, answer). A
+      value decoded from a user message points at the turn and span in the
+      raw archive (A5; the K3 design's L0), which is the same kind of store.
+      Prose is only needed for what a person decided off-record.
+    - *Sources the code should reason about become nodes.* If a source's
+      reliability matters ("this person was wrong before", "this site is
+      retracted"), the source is a graph node and its evidence links from it,
+      so discrediting it propagates; its details stay in the store.
+    - *Personal details are kept apart.* Contact details go in a separate,
+      deletable person record that provenance records point to by id, so
+      deleting them doesn't break the content hashes (a tombstone remains).
+      They never enter a render or prompt unless asked for by name.
+    - *Store contents are data, not instructions.* Records quote outside text
+      (pages, emails), so when fetched into a model's context they go in as
+      quoted data.
+    - *Check:* every pointer must resolve (check reports dangling ones), and
+      every declared value must have one, except hypothetical values, whose
+      record is just who supposed it and why.
     - *What to measure next.* Any node, base or derived, whose value differs
       across the surviving explanations can be measured (GDE probes in-between
       points). Without probabilities, "splits the explanations most evenly" is
@@ -483,3 +519,4 @@ frozen (read-only, imported by atajo) once atajo replaces it.
 10. Paste handling: one-shot extraction or chunked Jev?
 11. The digest's two jobs (T3): one rendering, or digest plus walk results?
 12. May the replier's deltas also type and link the user's message (T4), or is user decoding Jev-only?
+13. Where the provenance store lives (files beside the log, an artifact db via lsdb, or something else), and whether the method-tag set above is right.
