@@ -103,6 +103,14 @@
   inventories every spec element, script, corpus, TODO item, process rule and
   outside dependent, with carry/adapt/decide/drop verdicts. Joe to rule on its
   §9 decisions before any move.
+  - [ ] **Arc-split, deferred (Joe, 2026-12-04: "can wait").** Decide later
+    whether `cbtdag/arc-split/` and `split.py` carry into atajo or stay as
+    prior art. Joe's "same subject scores high across turns" signal (from the
+    agent-web atoms run) is the reason to carry it: likely useful for
+    arc/spoke segmentation. Revisit once atajo's core exists. §9 decision 6.
+  - [ ] **Test A7 (selection by dependency and scope walk).** A test, not a
+    ruling (Joe, 2026-12-04). Planned in the carry-over doc: selection by Need
+    structure against the agent-web labels.
 - [x] **Rung 4 / global KB wiring (2026-07-24, done 2026-07-25).**
   `Resolver` now takes an optional `global_kb` graph; queries that miss
   all session rungs (0–3) check the KB graph at rung 4 before declaring

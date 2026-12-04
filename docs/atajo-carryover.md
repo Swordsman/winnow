@@ -392,6 +392,19 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
       time) and items override only what differs; one record per turn can
       cover all its declarations, so most items carry just the pointer or
       inherit it.
+    - *The store is s-expressions too (Joe).* Provenance records are forms in
+      the same language as the graph, so the provenance file can be dropped in
+      beside the graph's log (handed to an LLM together, or replayed
+      together) and the result is still a valid, homoiconic log. That needs:
+      record forms whose ids live in their own namespace, so they can't
+      collide with graph ids; record forms that are inert at evaluation
+      (data that pointers resolve to, never changing a value); and a graph
+      that's valid without them (a pointer is an external reference until
+      the store is present; the check that pointers resolve runs when it
+      is). Content hashes are taken over the canonical printed form
+      (`sexpr.py`'s printer), so the same record always gets the same id.
+      Prose sits in string literals, as winnow's text literals already do;
+      tombstones and person records are forms too, in their own files.
     - *In the store:* everything else, as records named by content hash.
       Corrections are new records that supersede, never edits, so the trail
       holds. A person or model fetches a record only when the fields aren't
@@ -623,18 +636,18 @@ frozen (read-only, imported by atajo) once atajo replaces it.
 
 ## 9. Decisions for Joe, collected
 
-0. A5 (raw text is the source, state is a cache) and A7 (selection by dependency and scope walk): agree, or not? Several verdicts rest on them.
+0. A5 (raw text is the source, state is a cache): agree, or not? A7 (selection by dependency and scope walk) is **a test, not a decision** (Joe, 2026-12-04); see TODO.md.
 1. A Need: a ninth frame, or a convention over open relations (T2)?
 2. Planned order: `depends`, or a new ordering relation (T2)?
 3. Two layers per node, proposition plus text literal, for rendering (T1)?
 4. Signal policy: total capture for authored text, lossy for decoded text?
 5. Goals (complete, balanced, lean): importer-only?
-6. Arc-split: carry or leave as prior art?
+6. Arc-split: carry or leave as prior art? **Deferred** (Joe, 2026-12-04: can wait); tracked in TODO.md so it isn't lost.
 7. `.wno` compatibility: read directly or convert once?
 8. Winnow's future: maintained beside atajo, or frozen?
 9. Repo: a new `atajo` repo (winnow archived with a pointer), or rename winnow?
-10. Paste handling: one-shot extraction or chunked Jev?
-11. The digest's two jobs (T3): one rendering, or digest plus walk results?
-12. May the replier's deltas also type and link the user's message (T4), or is user decoding Jev-only?
-13. Where the provenance store lives (files beside the log, an artifact db via lsdb, or something else), and whether the field sets above (role, basis, channel) are right.
+10. Pastes (a block the user pastes into a message but didn't write: a log, an email, a doc, code, error output): how do they get into the graph? With 12 settled, a likely answer: archive the paste raw (A5), the replier types the parts it relies on, and Jev decodes only what something references. Open.
+11. The digest's two jobs (T3): the replier needs (a) the names and ids it may link to, so its deltas connect, and (b) the content relevant to this message. One rendering, or two parts? Candidate: one rendering at two densities, selected nodes in full and every other linkable node as id plus short label (winnow's tiers). Open.
+12. May the replier's deltas also type and link the user's message (T4)? **Yes** (Joe, 2026-12-04): it takes load off Jev and can act as a second opinion on Jev's reading. Both readings are kept, each with its own channel; where they disagree the result is a glut, which diagnosis handles.
+13. Provenance format: **s-expressions** (Joe, 2026-12-04), droppable in beside the graph and still valid and homoiconic (see the provenance bullet). Still open: where the files live, and whether the field sets (role, basis, channel) are right.
 14. Combining graphs: import pinned with logged updates by default, merge on demand? And where shared alignments live (importing graph or bridge graph)?
