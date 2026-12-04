@@ -346,7 +346,9 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
       sets of those nogoods: the smallest sets of assumptions whose dropping
       clears every glut (Reiter; de Kleer and Williams' GDE). Observations are
       retractable too, at a higher cost, so "the measurement was wrong" is
-      among the answers.
+      among the answers. Dropping assumptions isn't the only response to a
+      glut: splitting the node (two senses fused into one) stays available,
+      and diagnosis should offer it alongside.
     - *What to measure next.* Any node, base or derived, whose value differs
       across the surviving explanations can be measured (GDE probes in-between
       points). Without probabilities, "splits the explanations most evenly" is
