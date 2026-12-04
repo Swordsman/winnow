@@ -97,6 +97,12 @@
   says "companion to eni-winnow-design.wno", missing the date suffix.
 
 ## Next up
+- [ ] **atajo carry-over review (2026-12-04).** Winnow is to be reimagined as
+  atajo, built on the Needs graph, with the model writing only the deconstructed
+  form and the visible text rendered from it. `docs/atajo-carryover.md`
+  inventories every spec element, script, corpus, TODO item, process rule and
+  outside dependent, with carry/adapt/decide/drop verdicts. Joe to rule on its
+  §9 decisions before any move.
 - [x] **Rung 4 / global KB wiring (2026-07-24, done 2026-07-25).**
   `Resolver` now takes an optional `global_kb` graph; queries that miss
   all session rungs (0–3) check the KB graph at rung 4 before declaring
