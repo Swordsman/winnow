@@ -1,6 +1,11 @@
 # atajo: what carries over from winnow
 
 Status: inventory for Joe's review, 2026-12-04. Nothing has been moved or changed.
+
+**Superseded for atajo's own design by the atajo repo** (docs/premises.md,
+concepts.md, decisions.md; built 2026-12-04, pending push to Swordsman/atajo).
+Joe: atajo is a new project; winnow conversion and winnow's future are not now.
+This file stays as winnow-side history.
 Covers the spec, every script, the tests, the data, the open TODO items, the
 findings, the process, and everything outside this repo that depends on winnow.
 
