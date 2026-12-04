@@ -18,7 +18,8 @@ findings, the process, and everything outside this repo that depends on winnow.
 
 Legend: **carry** as is, **adapt** (keep the idea, change the form), **decide**
 (a real choice for Joe), **drop**. Every verdict is my recommendation, not a
-decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
+decision. Rows resting on A5 fall with it if Joe rejects it; rows resting on A7
+fall if its test fails (TODO.md).
 
 ## 1. Spec concepts
 
@@ -31,10 +32,10 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
 | Annotations `:src :by :status :strength :time :modal :neg` (§3) | carry | |
 | `:conf` | adapt | Means "faithfully captures speaker meaning". On assistant-authored nodes the text is the structure, so it is 1 for the text; whether the frame type is right is a separate question (T5). On Jev-decoded user nodes it is Jev's probability for the typing, which fits naturally. |
 | Seven content frames: claim, def, question, decision, constraint, action, artifact (§2) | carry | They hold the Need fields (question, constraints, inputs). |
-| A Need unit (A4) | **decide** | Winnow has none. Either a ninth frame `need`, which breaks "closed at eight", or a convention: a central action or question plus edges and open relations (`produces`, `done-when`, `assigned-to`). The convention keeps winnow's closed sets. |
-| Eight edges (§5) | carry | |
-| Expected paths (A4) | **decide** | Expressible as todo actions chained by `depends`. But `depends` means prerequisite, and planned order is weaker ("then" isn't "needs"). Either accept the conflation or add an ordering relation as an open relation. A new edge would break the closed set. |
-| Statuses per frame (§2) | carry | They map onto the framework's terminal outcomes. return(result): done or answered. suspend(wake_when): blocked plus `depends` on an assumed claim; when the claim turns live, basis reads the action as holding, and code must then flip it from blocked and surface it (nothing does that today). recurse: everything else. return(routed) has no status; see Route below. |
+| A Need unit (A4) | **decide** | Winnow has none. Either a ninth frame `need`, which breaks "closed at eight", or a convention: a central action or question plus edges and open relations (`produces`, `done-when`, `assigned-to`). The convention keeps winnow's closed sets; section 2b makes it a library macro. |
+| Eight edges (§5) | adapt | Four become trit-pair links (2b): `depends` (every premise needed) is support links under the default AND gate; `motivates` (one reason enough) is support links under an OR gate; `supports` and `contradicts` (evidence that never cascades) wait on decisions 15 and 16. `answers`, `refines`, `supersedes` and `about` carry. |
+| Expected paths (A4) | **decide** | Expressible as todo actions chained by `depends`. But `depends` means prerequisite, and planned order is weaker ("then" isn't "needs"). Either accept the conflation or add an ordering relation as an open relation. A new edge would break the closed set. Section 2b replaces `depends` with support links, and order isn't support, so the ordering relation is the consistent choice. |
+| Statuses per frame (§2) | carry | They map onto the framework's terminal outcomes. return(result): done or answered. suspend(wake_when): blocked plus `depends` on an assumed claim; when the claim turns live, basis reads the action as holding, and code must then flip it from blocked and surface it (nothing does that today; in 2b, `wake_when` is a subscription that propagation fires). recurse: everything else. return(routed) has no status; see Route below. |
 | Route (hand off to whoever has it) | adapt | Weak in winnow: `:by` or an `assigned-to` relation. |
 | Failures `(fails THING KIND)`, seven kinds, trouble view (§4) | carry | Overlaps the framework's Revise move (a Need field missing or wrong). Four kinds map to fields: false-belief and outdated-state (inputs wrong), miscommunication (question wrong), omission (field missing). Three don't: instruction-violation, tool-failure and regression are execution failures, which the framework handles as a failed Verify. |
 | Suppositions, conditionals, basis view (holds / pending / undermined) | carry | Matches what the framework's Connections section calls the evidence graph inside Verify (what supports or refutes each claim). |
@@ -51,7 +52,7 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
 | Resolution ladder, rung 5 honest miss: an unresolvable reference becomes an open question to the human (§10.5) | carry | Load-bearing. Never fabricate a referent. |
 | Side-effect state: registry, profile, live hard constraints, always resident (§10.6) | adapt | This is global scope. A7 generalizes it: a constraint `about` a Need is scoped to that Need. |
 | Goals: complete, balanced, lean (§9) | **decide** | Meaningful for extraction; unclear for authoring under A1. Probably importer-only. |
-| Trigger cadence; bulk ingestion checkpointed per document (§9) | adapt | Cadence is per message by construction. Bulk ingestion still matters: a pasted document inside a user message is neither user-authored nor ours. **Gap:** atajo needs a path for pastes (one-shot extraction, or chunked Jev). |
+| Trigger cadence; bulk ingestion checkpointed per document (§9) | adapt | Cadence is per message by construction. Bulk ingestion still matters: a pasted document inside a user message is neither user-authored nor ours. **Gap:** atajo needs a path for pastes; deferred (decision 10, TODO.md). |
 | Two-stage extractor, normalizer prompt, checker, the haiku rule (§9) | drop from the live path | A1 and A2 remove the extractor. Keep them for the importer (section 6). |
 | One-shot handoff: spec plus whole conversation, then check plus fix pass | carry as the importer | "Batch is a special case": compiling old conversations into atajo. |
 | Representation-mode seam (registry-v0.1, UEL later) | carry | |
@@ -78,16 +79,17 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
   ids it may update or supersede. It also needs the selected context to answer
   well, which is the selection problem (A7). Winnow's digest does the first.
   Whether one rendering serves both, or the context is the digest plus the
-  dependency walk's results, has to be settled.
+  dependency walk's results, has to be settled (decision 11 has a candidate).
 - **T4. Decoding user messages is the weakest link.** It's the only place where
   structure is inferred rather than authored. The atoms run (agent-web
   `notes/jev-atoms.md`) showed what single-step decoding can and can't do today.
-  Pastes have no path yet. One option eases it a lot: the replier reads the
-  user's message before answering, so its deltas could also type and link that
-  message (supersede an old rule, answer a question). Jev's decoding would then
-  serve pre-reply selection, and the replier's would be authoritative. That is
-  LLM extraction of user text, which A2 rules out as a separate step, but here
-  it rides on a call already being made. Joe's call (decision 12).
+  Pastes have no path yet (deferred, decision 10). One option eases it a lot:
+  the replier reads the user's message before answering, so its deltas also
+  type and link that message (supersede an old rule, answer a question). That
+  rides on a call already being made, so it isn't a separate extractor. Joe
+  ruled yes (decision 12): Jev's reading drives pre-reply selection, the
+  replier's is a second opinion, both are kept, and a clash is a judgment
+  conflict.
 - **T5. The quality of authored structure.** A1 removes drift between text and
   structure, but not bad structure. The authoring model can pick the wrong
   frame, skip edges, or put a whole reply in one node; all of it renders fine
@@ -123,8 +125,9 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
   0, while ∅ isn't an input at all. It changes what to do next: ∅ means nothing is
   watching this pair; `(0 0)` is a watch, an open item on the frontier that
   updates when evidence arrives (a later message, a check, a judge). Creating
-  one spends attention, so dropping it is an explicit act: back to ∅, which
-  is "stopped tracking", not "ruled out". A 0 on one axis is the same thing
+  one spends attention, so dropping it is an explicit act, recorded on the link
+  as "dropped" (see "A 0 is an open question" below): "stopped tracking", not
+  "ruled out", and not silently ∅. A 0 on one axis is the same thing
   for that axis: `(+ 0)` is established support with the counter axis
   still watched.
   And it is the framework's Revise table: ∅ is "missing", a −1 or a counter is
@@ -158,7 +161,7 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     def implied(s, c):            # an open axis leans to "not"
         return (s if s else -1, c if c else -1) if (s or c) else (0, 0)
     def kind(s, c):
-        if (s, c) == (1, 1):   return "glut"      # split the node, or judges disagree
+        if (s, c) == (1, 1):   return "glut"      # split the node, or axes from different judges
         if (s, c) == (-1, -1): return "no-bearing"
         if s == c == 0:        return "bookmark"
         if 0 in (s, c):        return "lean"
@@ -190,6 +193,8 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     winnow's question lifecycle: it closes by becoming ±1 (answered) or by being
     dropped. Dropped must be recorded on the link, not silently turned into ∅,
     or "we tried and gave up" reads as "never considered" and gets asked again.
+    A dropped link evaluates like ∅ (presumed `(- -)`, not a gate input); the
+    record only stops it being re-asked.
     A lean's implied value is an expectation, not an assumption, until
     something reasons from it. Gates evaluate the actual 0; if code ever uses
     the implied value, whatever rests on it reads pending, the way winnow's
@@ -217,13 +222,13 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     both supports and counters Y. The author saying +1 and Jev saying −1 on the
     same axis is a conflict between judgments, which one trit can't hold. Store
     each judgment with its `:by` and let the combining function decide and flag
-    it, or make each axis a Belnap value per judgment set.
-  - **Equivalence stays decidable:** 9^k truth-table rows for arity k.
+    it, or make each axis a Belnap value per judgment set (decision 17).
   - **Notation:** `(+ -)`, `(0 +)` and so on, compact in s-expressions.
 - **Base values are declared; everything else is computed (Joe, 2026-12-04).**
   Base assumptions are the only explicitly set `(x x)` values; every other
-  value flows downhill through relationships and functions, recomputed on
-  demand, so a stale derived value can't exist inside the graph. Winnow already
+  value flows downhill through relationships and functions, recomputed when
+  anything it rests on changes (eagerly, below), so a stale derived value
+  can't exist inside the graph. Winnow already
   does this for basis labels ("a view, never logged"). The same family as truth
   maintenance systems (Doyle's JTMS 1979; de Kleer's ATMS 1986), evaluated like
   a spreadsheet. Notes from my analysis, revised after review:
@@ -238,8 +243,13 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     values true. A base value is stale-proof only if everything it was judged
     from is fixed and recorded (a judgment on two immutable passages, with the
     judge's inputs hashed). Values about the world ("the tests pass") go out of
-    date (winnow's `outdated-state`) and need a time and a re-check rule. At the
-    exits, a render is just another derived value (Joe): record what it read,
+    date (winnow's `outdated-state`) and need a time and a re-check rule. A
+    judgment made against the compiled state (A3: Jev decoding message n
+    against what came before) read that state, so it records its read set
+    like a render does; if a value it read later changes, the judgment is
+    flagged and may be re-asked (a model call, so on demand, not eagerly);
+    the change report lists what rests on a flagged judgment.
+    At the exits, a render is just another derived value (Joe): record what it read,
     cache it, and mark it dirty when any of those parents changes. That's finer
     than a whole-graph version stamp (the K3 design's `graph_commit`): only
     renders whose own inputs changed go dirty. Two kinds of render:
@@ -304,7 +314,9 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     trits can be checked for monotonicity by its truth table.
   - **Structure changes don't break this.** Adding a link adds a gate input and
     can move a value any way, but there is no stored state to go stale: the
-    graph is re-evaluated.
+    affected node is recomputed and propagation runs as for a value change. A
+    removed link or a superseded definition can remove information, so it
+    follows the retraction rule (re-ground the cycles it touches).
   - **Caching is allowed only keyed on its inputs:** the input values *and* the
     hashes of the function definitions used (definitions are supersedable
     nodes). A cache missing either key brings staleness back.
@@ -316,8 +328,11 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
   - **What-if and explain (Joe).** Base values (node standings and link
     bearings alike) get a provenance: *assumed* (beliefs, axioms;
     retractable), *observed* (evidence; dated, re-checkable), or
-    *hypothetical* (a "suppose"; lives only in an overlay, never in the
-    committed graph, and never fires a consumed-render flag). The free
+    *hypothetical* (a "suppose" asked as a what-if query; lives only in an
+    overlay, never in the committed graph, and never fires a consumed-render
+    flag). A supposition made in the conversation itself is different: it's
+    content, so it's a committed node, and what rests on it reads pending
+    (winnow's suppositions and basis, section 1). The free
     variables are the open axes on base values: a `(0 0)` has two, a lean one.
     - *Latent factors are explicit.* An in-between node that isn't fully
       determined by its declared parents gets an explicit latent parent
@@ -345,7 +360,7 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
       it is dear, a `(0 0)` axis is in between. The raw space is 3^n for n free
       axes in the cone. Doubt about structure fits as one more choice:
       alternative function definitions for a node. New links aren't proposed
-      by default (∅ is presumed `(−1 −1)`, and every pair is a candidate);
+      by default (∅ is presumed `(- -)`, and every pair is a candidate);
       only links someone has declared as candidates are searched.
     - *Diagnosis: conflict is a glut, not a failure.* The logic is
       paraconsistent, so contradicting evidence produces a glut, not "no
@@ -355,12 +370,15 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
       retractable too, at a higher cost, so "the measurement was wrong" is
       among the answers. Dropping assumptions isn't the only response to a
       glut: splitting the node (two senses fused into one) stays available,
-      and diagnosis should offer it alongside.
+      and diagnosis should offer it alongside. Judgment conflicts (two
+      judges, same axis) get diagnosed the same way, one level down: which
+      judgment to retract, weighed by basis and channel.
     - *What to measure next.* Any node, base or derived, whose value differs
       across the surviving explanations can be measured (GDE probes in-between
       points). Without probabilities, "splits the explanations most evenly" is
       a heuristic (explanations aren't equally likely); weigh it by
-      measurement cost. This is how `(0 0)` bookmarks get ranked.
+      measurement cost. This is how `(0 0)` bookmarks get ranked within a
+      priority tier (the tiers decide now or later).
     - *Limits.* This says what's possible, not how likely; likelihoods need
       probabilities on base values (a Bayes net; maybe from Jev Scores), a
       separate design. Search is NP-hard in general; the ancestor cone keeps n
@@ -473,8 +491,10 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     link) using the same pair values, here evidence for and against
     sameness: `(+ −)` same, `(− +)` different, `(0 0)` a candidate worth
     checking. A glut `(+ +)` is often polysemy, one name with two senses, so
-    split it (winnow's sense-qualified terms, `tap/faucet`), though it can
-    also be judges disagreeing. The alignment's value gates the flow: by
+    split it (winnow's sense-qualified terms, `tap/faucet`). If its two axes
+    came from different judges, it's also a disagreement to investigate by
+    `:by`; two judges clashing on the same axis is a judgment conflict
+    instead. The alignment's value gates the flow: by
     default only a `(+ −)` alignment lets y's value reach x, so retracting an
     alignment retracts its consequences by ordinary propagation.
   - *Alignment never rewrites.* Ids are computed from each graph's own form;
@@ -540,7 +560,8 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
 - **Logic lives in function nodes.** AND, OR, all, any, at-least-N, parity, and
   arbitrary positional conditions are functions over the nine values. Each
   function is declared once in the graph and applied by gate nodes that hold no
-  content. Code evaluates; Jev supplies only the leaf bits (A6). Default when a
+  content. Code evaluates; leaves come from declarations (Jev, the replier, tools,
+  people), and no model ever evaluates a gate (A6). Default when a
   node has several foundations and no gate: AND, the safer error.
 - **Macros for recurring structure.** Winnow's spec patterns (partial
   resolution A and B; failure with diagnosis, repair and guard; a Need) become
@@ -554,11 +575,12 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     so two functions of small arity are equal when their truth tables match
     (9^k rows).
     The §6 equivalence test can expand macros and compare tables.
-  - **Cycles need a fixpoint rule.** Fitting's semantics gives circular support
-    the value 0 (ungrounded).
+  - **Cycles need a fixpoint rule:** see "Cycles are fine with
+    knowledge-monotone functions" and "Retractions re-ground cycles" above.
   - **Textbook Belnap AND gives one surprising result:** "no statement" AND
-    "both" yields −1. With functions this becomes a choice of library function,
-    not a property of the format.
+    "both" yields false. With trit pairs the same AND gives `(0 +)`, a lean
+    toward counter, which is less surprising. Either way it's a choice of
+    library function, not a property of the format.
   - **Definitions are nodes:** with provenance, supersedable. Changing one
     re-evaluates everything downstream, like a spreadsheet.
 
@@ -570,8 +592,8 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
 | `replay.py` | 577 | carry, then adapt to the new frames, edges and literals | |
 | `check.py` | 61 | carry | Becomes the validator for LLM-authored deltas, the first step of validate-and-repair. Syntax and vocabulary only; T5's quality checks are new. |
 | `render.py` | 593 | **rewrite** | Becomes the display renderer (A1). Today it turns propositions into mechanical English; atajo must assemble the model's own text literals in order, with formatting. `--speak` (no ids or symbols) is the TTS mode to keep. |
-| `frontier.py`, `digest.py` | 58 + 120 | carry, adapt | Frontier = open Needs. |
-| `basis.py`, `trouble.py` | 328 + 321 | carry | |
+| `frontier.py`, `digest.py` | 58 + 120 | carry, adapt | Frontier = open Needs plus open link axes (every 0 is a question, 2b). |
+| `basis.py`, `trouble.py` | 328 + 321 | basis: adapt; trouble: carry | basis's rules become the core rule (bearing × standing) inside the propagation engine (2b). |
 | `query.py` | 115 | carry | |
 | `merge.py`, `mega-replay.py`, `term-table.py` | 313 + 226 + 72 | carry | term-table has no tests (TODO). |
 | `split.py`, `cbtdag/arc-split/` (`detect_arcs.py`, `cut_corpus.py`, fixtures) | 196 + 424 | **decide** | Arcs come back as connected Needs and, per Joe, the "same subject" signal. Keep it as prior art, or carry it. |
@@ -582,6 +604,13 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
 | `canon-map.json` (63), `junk-terms.json` (90) | — | carry with the global KB | Data built by mega-fold. |
 | `dist/winnow-v0.2.aimpack` | — | drop | Rebuild for atajo. |
 | `tests/` (18 files) | 3,389 | carry with their modules | Rewrite where frames or literals change. |
+
+**New, with no winnow ancestor** (all from section 2b): the trit-pair value
+type and `kind()`; function nodes, gates and macros; the propagation engine
+(eager push, transactions, early cutoff, re-grounding, change reports,
+subscriptions); render and judgment dirty-tracking; overlays and the what-if,
+abduction and diagnosis queries; ATMS labels; the s-expression provenance store
+with redaction; import, merge and alignment between graphs.
 
 ## 4. Corpora, findings, designs
 
@@ -626,7 +655,7 @@ usable) or converts once.
 | TODO flips and CHANGELOG lines ride with the work | carry |
 | "Write the remainder down while waiting" | carry |
 | Session handoffs uploaded to Session Records, never committed | carry; decide the format (`.wno` or atajo's). |
-| Vocabulary discipline: one meaning per word (the "fold" lesson) | carry, with a glossary from day one. Words at risk: need, move, path, frontier, scope, decode, render, compile. |
+| Vocabulary discipline: one meaning per word (the "fold" lesson) | carry, with a glossary from day one. Words at risk: need, move, path, frontier, scope, decode, render, compile. Added by 2b: value vs standing vs bearing, glut vs judgment conflict, lean, bookmark, ∅, dropped, judgment, role / basis / channel, overlay, import vs merge, alignment. "Render" already means two things (the visible reply; any derived output such as a digest or prompt): pick one word for each. |
 | `DEEPSEEK_API_KEY` env-only; live runs at max thinking; never set max_tokens low | carry (provider rules) |
 
 ## 8. Things outside this repo that depend on winnow
@@ -647,18 +676,24 @@ frozen (read-only, imported by atajo) once atajo replaces it.
 
 ## 9. Decisions for Joe, collected
 
-0. A5 (raw text is the source, state is a cache): agree, or not? A7 (selection by dependency and scope walk) is **a test, not a decision** (Joe, 2026-12-04); see TODO.md.
-1. A Need: a ninth frame, or a convention over open relations (T2)?
-2. Planned order: `depends`, or a new ordering relation (T2)?
-3. Two layers per node, proposition plus text literal, for rendering (T1)?
-4. Signal policy: total capture for authored text, lossy for decoded text?
-5. Goals (complete, balanced, lean): importer-only?
+0. A5 (raw text is the source, state is a cache): agree, or not? A7 (selection by dependency and scope walk) is **a test, not a decision** (Joe, 2026-12-04); see TODO.md. **Proposed (obvious):** agree to A5: replay, the raw archive, provenance pointers and judgment rebuilds all rest on it.
+1. A Need: a ninth frame, or a convention over open relations (T2)? 2b's macros make the convention a library macro. **Proposed (obvious):** a macro, given 2.
+2. Planned order: `depends`, or a new ordering relation (T2)? 2b replaces `depends` with support links, and order isn't support. **Proposed (obvious):** a separate ordering relation.
+3. Two layers per node, proposition plus text literal, for rendering (T1)? **Proposed (obvious):** yes; A1 renders the reply from the structure, so the wording has to be in it.
+4. Signal policy: total capture for authored text, lossy for decoded text? **Proposed (obvious):** yes; A1 forces the first, and the raw text keeps what decoding drops (A5).
+5. Goals (complete, balanced, lean): importer-only? **Proposed (obvious):** yes; they tune extraction, and only the importer extracts.
 6. Arc-split: carry or leave as prior art? **Deferred** (Joe, 2026-12-04: can wait); tracked in TODO.md so it isn't lost.
-7. `.wno` compatibility: read directly or convert once?
-8. Winnow's future: maintained beside atajo, or frozen?
-9. Repo: a new `atajo` repo (winnow archived with a pointer), or rename winnow?
+7. `.wno` compatibility: read directly or convert once? **Proposed (obvious):** convert once and keep the originals as source; with 8, the converter never chases format changes.
+8. Winnow's future: maintained beside atajo, or frozen? **Proposed (obvious):** frozen once atajo replaces it; outside dependents keep working (section 8).
+9. Repo: a new `atajo` repo (winnow archived with a pointer), or rename winnow? **Proposed (obvious):** a new repo; renaming breaks littlewing, session-map and the plugin copy.
 10. Pastes (a block the user pastes into a message but didn't write: a log, an email, a doc, code, error output): how do they get into the graph? **Deferred** (Joe, 2026-12-04: cross that bridge when we come to it); the idea on record is in TODO.md.
 11. The digest's two jobs (T3): the replier needs (a) the names and ids it may link to, so its deltas connect, and (b) the content relevant to this message. One rendering, or two parts? Candidate: one rendering at two densities, selected nodes in full and a bounded set of other linkable nodes as id plus short label (winnow's tiers). The linkable list can't be the whole graph, which grows without bound; a name the replier uses that isn't shown is resolved by name (A3, winnow's resolution ladder, ending in an honest miss). Open.
 12. May the replier's deltas also type and link the user's message (T4)? **Yes** (Joe, 2026-12-04): it takes load off Jev and can act as a second opinion on Jev's reading. Both readings are kept as separate judgments of the same links, each with its `:by` and channel. Agreement changes nothing. Disagreement on the same axis (one says +1, the other −1) is a judgment conflict, not a glut (see "Disagreeing judges are a different thing from `(+ +)`" above): the combining function decides the working value and flags the conflict, and diagnosis can name "misread" by channel. Timing: Jev's reading exists before the reply and drives selection; the replier's lands with the reply. If it disagrees in a way that changes what selection would have picked, the reply's own context is a consumed render on a changed basis, and gets flagged.
 13. Provenance format: **s-expressions** (Joe, 2026-12-04), droppable in beside the graph and still valid and homoiconic (see the provenance bullet). Still open: where the files live, and whether the field sets (role, basis, channel) are right.
-14. Combining graphs: import pinned with logged updates by default, merge on demand? And where shared alignments live (importing graph or bridge graph)?
+14. Combining graphs: import pinned with logged updates by default, merge on demand? And where shared alignments live (importing graph or bridge graph)? **Proposed (obvious):** pinned by default (replay must reproduce); alignments in the importing graph, a bridge graph only when several graphs share them.
+15. The core rule: how a link's bearing combines with its source's standing (2b). Must be knowledge-monotone.
+16. Does non-foundational evidence (winnow's non-cascading `supports`) need its own value (2b)? Decided inside 15.
+17. The combining function for judgment conflicts: when two judgments clash on one axis, what working value does the axis take (0 until resolved, the higher-basis judgment, something else)?
+18. The lean policy: does an open axis lean to −1 (2b's default), or does it depend on how links get created? A setting, but it changes what leans mean, and it travels with exports.
+19. Session handoff format (section 7): `.wno` until atajo exists, atajo's own format after. **Proposed (obvious):** that; it follows from 7 and 8.
+20. Carried from winnow, still unruled: the ENI proposals (canonical-form reduction, universal foundation, polysemy) and the polysemy ruling on two canon-map entries (section 5).
