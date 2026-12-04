@@ -17,7 +17,7 @@ findings, the process, and everything outside this repo that depends on winnow.
 | A7 | Context selection is a dependency and scope walk in code; scope and shadowing replace superseding judgments. | my proposal; to be tested, not ruled on (Joe); test in TODO.md |
 
 Legend: **carry** as is, **adapt** (keep the idea, change the form), **decide**
-(a real choice for Joe), **drop**. Every verdict is my recommendation, not a
+(a real choice for Joe), **deferred** (Joe chose to decide later), **drop**. Every verdict is my recommendation, not a
 decision. Rows resting on A5 fall with it if Joe rejects it; rows resting on A7
 fall if its test fails (TODO.md).
 
@@ -32,9 +32,9 @@ fall if its test fails (TODO.md).
 | Annotations `:src :by :status :strength :time :modal :neg` (§3) | carry | |
 | `:conf` | adapt | Means "faithfully captures speaker meaning". On assistant-authored nodes the text is the structure, so it is 1 for the text; whether the frame type is right is a separate question (T5). On Jev-decoded user nodes it is Jev's probability for the typing, which fits naturally. |
 | Seven content frames: claim, def, question, decision, constraint, action, artifact (§2) | carry | They hold the Need fields (question, constraints, inputs). |
-| A Need unit (A4) | **decide** | Winnow has none. Either a ninth frame `need`, which breaks "closed at eight", or a convention: a central action or question plus edges and open relations (`produces`, `done-when`, `assigned-to`). The convention keeps winnow's closed sets; section 2b makes it a library macro. |
+| A Need unit (A4) | **decide** (decision 1) | Winnow has none. Either a ninth frame `need`, which breaks "closed at eight", or a convention: a central action or question plus edges and open relations (`produces`, `done-when`, `assigned-to`). The convention keeps winnow's closed sets; section 2b makes it a library macro. |
 | Eight edges (§5) | adapt | Four become trit-pair links (2b): `depends` (every premise needed) is support links under the default AND gate; `motivates` (one reason enough) is support links under an OR gate; `supports` and `contradicts` (evidence that never cascades) wait on decisions 15 and 16. `answers`, `refines`, `supersedes` and `about` carry. |
-| Expected paths (A4) | **decide** | Expressible as todo actions chained by `depends`. But `depends` means prerequisite, and planned order is weaker ("then" isn't "needs"). Either accept the conflation or add an ordering relation as an open relation. A new edge would break the closed set. Section 2b replaces `depends` with support links, and order isn't support, so the ordering relation is the consistent choice. |
+| Expected paths (A4) | **decide** (decision 2) | Expressible as todo actions chained by `depends`. But `depends` means prerequisite, and planned order is weaker ("then" isn't "needs"). Either accept the conflation or add an ordering relation as an open relation. A new edge would break the closed set. Section 2b replaces `depends` with support links, and order isn't support, so the ordering relation is the consistent choice. |
 | Statuses per frame (§2) | carry | They map onto the framework's terminal outcomes. return(result): done or answered. suspend(wake_when): blocked plus `depends` on an assumed claim; when the claim turns live, basis reads the action as holding, and code must then flip it from blocked and surface it (nothing does that today; in 2b, `wake_when` is a subscription that propagation fires). recurse: everything else. return(routed) has no status; see Route below. |
 | Route (hand off to whoever has it) | adapt | Weak in winnow: `:by` or an `assigned-to` relation. |
 | Failures `(fails THING KIND)`, seven kinds, trouble view (§4) | carry | Overlaps the framework's Revise move (a Need field missing or wrong). Four kinds map to fields: false-belief and outdated-state (inputs wrong), miscommunication (question wrong), omission (field missing). Three don't: instruction-violation, tool-failure and regression are execution failures, which the framework handles as a failed Verify. |
@@ -42,7 +42,7 @@ fall if its test fails (TODO.md).
 | Partial resolution patterns A and B (§9) | carry | The framework's recursion: partial answers, with the residual as a refining Need. |
 | Term registry, aliases, `:canon`, `:sig`, kebab ids (§4) | carry | The compiler's symbol table. A3 name resolution runs on it. |
 | Normalization rules R1–R14 (§6) | adapt | Under A1 the author writes canonical form directly, so the rules become checks in code on what it wrote (alias lookup, slot order, ids, sigs, the `fails` shape, conditional arity), and the judgment parts (nearest term, nearest kind) become the author's job. R10 (drop rhetoric) and R11 (drop restatements) conflict with A1; see tension T1. |
-| Signal policy: "noise never gets extracted" (§9) | **decide** | Opposite of A1 for assistant messages: everything shown must be in the structure. For user messages it survives as typing: a filler unit gets typed as filler and stays out of the graph, while the raw text keeps it. |
+| Signal policy: "noise never gets extracted" (§9) | **decide** (decision 4) | Opposite of A1 for assistant messages: everything shown must be in the structure. For user messages it survives as typing: a filler unit gets typed as filler and stays out of the graph, while the raw text keeps it. |
 | Stance as first-class, "verdict outranks summary" (§9) | carry | A good Jev atom for user messages: adopt, reject, defer or suspect, as a Choice. |
 | "Unsure? keep it with low confidence rather than drop" | carry | For Jev decoding. |
 | Graduation principle: scalars are map, structure is territory; no per-node relevance scores (§6, §10.4) | carry | Constrains A6: Jev probabilities stay map-side (`:conf`, code thresholds), never relevance scores in the graph. |
@@ -51,7 +51,7 @@ fall if its test fails (TODO.md).
 | Push / pull / handshake verifier: procedural first, cheap model only on lexical miss (§10) | carry | Matches atajo's loop: push = the reply's structure touches nodes; pull = decoding the user message; Jev is the "cheap inference model". |
 | Resolution ladder, rung 5 honest miss: an unresolvable reference becomes an open question to the human (§10.5) | carry | Load-bearing. Never fabricate a referent. |
 | Side-effect state: registry, profile, live hard constraints, always resident (§10.6) | adapt | This is global scope. A7 generalizes it: a constraint `about` a Need is scoped to that Need. |
-| Goals: complete, balanced, lean (§9) | **decide** | Meaningful for extraction; unclear for authoring under A1. Probably importer-only. |
+| Goals: complete, balanced, lean (§9) | **decide** (decision 5) | Meaningful for extraction; unclear for authoring under A1. Probably importer-only. |
 | Trigger cadence; bulk ingestion checkpointed per document (§9) | adapt | Cadence is per message by construction. Bulk ingestion still matters: a pasted document inside a user message is neither user-authored nor ours. **Gap:** atajo needs a path for pastes; deferred (decision 10, TODO.md). |
 | Two-stage extractor, normalizer prompt, checker, the haiku rule (§9) | drop from the live path | A1 and A2 remove the extractor. Keep them for the importer (section 6). |
 | One-shot handoff: spec plus whole conversation, then check plus fix pass | carry as the importer | "Batch is a special case": compiling old conversations into atajo. |
@@ -144,8 +144,9 @@ fall if its test fails (TODO.md).
       draft called it an anomaly; that was wrong.
     - `(+ +)`: the notable state. From one judge, usually a granularity problem:
       X or Y holds two things (winnow R2, one proposition per node), so the
-      remedy is to decompose. From disagreeing judges, a conflict to
-      investigate through each judgment's `:by`.
+      remedy is to decompose. From two judges, each settling one axis, a
+      disagreement to investigate through each judgment's `:by` (two judges on
+      the same axis is a judgment conflict instead; see below).
     - `(0 0)`: a bookmark, an active watch with no evidence yet.
     - A single 0 is a lean, and an open axis leans to −1: something that
       supports rarely also counters, and "not a foundation" suggests no bearing
@@ -324,7 +325,9 @@ fall if its test fails (TODO.md).
     assumptions it rests on; a glut then traces to the minimal assumption sets
     that produce it ("nogoods"), which is "find out how this happened" done by
     code. Worst case exponential in the number of assumptions, so compute it on
-    demand when a glut appears rather than for every value.
+    demand (a glut or judgment conflict appears, a what-if or diagnosis asks)
+    and for exported values (composition needs their basis ids), not for every
+    value.
   - **What-if and explain (Joe).** Base values (node standings and link
     bearings alike) get a provenance: *assumed* (beliefs, axioms;
     retractable), *observed* (evidence; dated, re-checkable), or
@@ -489,13 +492,13 @@ fall if its test fails (TODO.md).
   - *Alignment is the hard part, and it's the same logic.* Deciding that A's
     `x` and B's `y` are the same thing is a declared relation (not a support
     link) using the same pair values, here evidence for and against
-    sameness: `(+ −)` same, `(− +)` different, `(0 0)` a candidate worth
+    sameness: `(+ -)` same, `(- +)` different, `(0 0)` a candidate worth
     checking. A glut `(+ +)` is often polysemy, one name with two senses, so
     split it (winnow's sense-qualified terms, `tap/faucet`). If its two axes
     came from different judges, it's also a disagreement to investigate by
     `:by`; two judges clashing on the same axis is a judgment conflict
     instead. The alignment's value gates the flow: by
-    default only a `(+ −)` alignment lets y's value reach x, so retracting an
+    default only a `(+ -)` alignment lets y's value reach x, so retracting an
     alignment retracts its consequences by ordinary propagation.
   - *Alignment never rewrites.* Ids are computed from each graph's own form;
     alignment is a relation over ids, so aligned nodes are identified, not
@@ -556,7 +559,7 @@ fall if its test fails (TODO.md).
     expansion never reaches a non-imported base is ungrounded and drops to
     0. Acyclic imports stay as imports.
     Basis ids are ATMS labels, worst case exponential, so they're computed
-    for exported values only.
+    for exported values, not for every value.
 - **Logic lives in function nodes.** AND, OR, all, any, at-least-N, parity, and
   arbitrary positional conditions are functions over the nine values. Each
   function is declared once in the graph and applied by gate nodes that hold no
@@ -596,7 +599,7 @@ fall if its test fails (TODO.md).
 | `basis.py`, `trouble.py` | 328 + 321 | basis: adapt; trouble: carry | basis's rules become the core rule (bearing × standing) inside the propagation engine (2b). |
 | `query.py` | 115 | carry | |
 | `merge.py`, `mega-replay.py`, `term-table.py` | 313 + 226 + 72 | carry | term-table has no tests (TODO). |
-| `split.py`, `cbtdag/arc-split/` (`detect_arcs.py`, `cut_corpus.py`, fixtures) | 196 + 424 | **decide** | Arcs come back as connected Needs and, per Joe, the "same subject" signal. Keep it as prior art, or carry it. |
+| `split.py`, `cbtdag/arc-split/` (`detect_arcs.py`, `cut_corpus.py`, fixtures) | 196 + 424 | **deferred** (decision 6) | Arcs come back as connected Needs and, per Joe, the "same subject" signal. Keep it as prior art, or carry it; TODO.md tracks it. |
 | `winnow.py` orchestrator | 1536 | salvage | The live loop changes completely. Worth salvaging: `Resolver` (ladder rungs 0–5, sense-qualified matching), the reach telemetry writer, and the normalizer's procedural enforcement. The backends and the extractor loop become the importer, if kept. |
 | `wno.py` front door | 71 | adapt | New name and command. |
 | `fold.py`, `mega-fold.py` shims | 88 + 14 | drop | Don't bring the retired word into a new project. |
@@ -644,7 +647,7 @@ Text atajo never generated still has to come in: old conversations, the 17+
 winnow handoffs, pastes, other people's transcripts. Winnow's one-shot path
 (spec plus conversation, then check plus fix pass) is that importer. **Decide:**
 whether atajo reads `.wno` directly (backward compatible, every handoff stays
-usable) or converts once.
+usable) or converts once (decision 7).
 
 ## 7. Process (from winnow's CLAUDE.md)
 
@@ -654,7 +657,7 @@ usable) or converts once.
 | Boot sequence; `/task-ownership` claims | carry |
 | TODO flips and CHANGELOG lines ride with the work | carry |
 | "Write the remainder down while waiting" | carry |
-| Session handoffs uploaded to Session Records, never committed | carry; decide the format (`.wno` or atajo's). |
+| Session handoffs uploaded to Session Records, never committed | carry; decide the format (`.wno` or atajo's; decision 19). |
 | Vocabulary discipline: one meaning per word (the "fold" lesson) | carry, with a glossary from day one. Words at risk: need, move, path, frontier, scope, decode, render, compile. Added by 2b: value vs standing vs bearing, glut vs judgment conflict, lean, bookmark, ∅, dropped, judgment, role / basis / channel, overlay, import vs merge, alignment. "Render" already means two things (the visible reply; any derived output such as a digest or prompt): pick one word for each. |
 | `DEEPSEEK_API_KEY` env-only; live runs at max thinking; never set max_tokens low | carry (provider rules) |
 
@@ -672,7 +675,7 @@ usable) or converts once.
 | agent-web selective-context design suite (taskdagger v0.1.0, v0.2.0 revision queued) | not a dependent but an overlap: it designs the same selection problem winnow §10 states. If atajo becomes the engine under agent-web, the v0.2.0 revision should be written against atajo, not beside it. |
 
 **Decide:** whether winnow stays as a maintained format beside atajo, or is
-frozen (read-only, imported by atajo) once atajo replaces it.
+frozen (read-only, imported by atajo) once atajo replaces it (decision 8).
 
 ## 9. Decisions for Joe, collected
 
