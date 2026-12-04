@@ -164,6 +164,23 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
         if 0 in (s, c):        return "lean"
         return "resolved"
     ```
+    **∅ is a presumed `(- -)`; an explicit `(- -)` is the verified form**
+    (Joe, 2026-12-04). This is the closed-world assumption, kept defeasible.
+    It unifies the states: every pair is presumed −1 on both axes; a 0
+    suspends the presumption and opens a question; ±1 is evidence. Notes:
+    - Same value, different standing: new evidence overturning a presumption
+      is just learning; overturning an explicit `(- -)` is a revision worth
+      recording (a judge was wrong, or something changed).
+    - Acting on the presumption is where it fails: pruning an unlinked turn
+      from context is exactly a selection miss when the link was never
+      considered. The safeguards are winnow's honest miss and reach telemetry;
+      a turn found needed with no link is a closed-world failure, and the fix
+      is to link it.
+    - An explicit `(- -)` on a declared gate input means the declared
+      structure was wrong: the framework's "remove false dependencies" leaf.
+    - The −1 presumption is the base rate over all pairs. Tracked links are
+      selected because a bearing was suspected, so within them the prior
+      shifts; the lean rule above stays a setting.
     **A 0 is an open question about bearing** (Joe's question, 2026-12-04).
     The link is the question, so no separate question node is needed; the
     frontier lists open link axes next to open question nodes. Every 0 axis is
