@@ -97,6 +97,34 @@
   says "companion to eni-winnow-design.wno", missing the date suffix.
 
 ## Next up
+- [ ] **atajo carry-over review (2026-12-04).** Winnow is to be reimagined as
+  atajo, built on the Needs graph, with the model writing only the deconstructed
+  form and the visible text rendered from it. `docs/atajo-carryover.md`
+  inventories every spec element, script, corpus, TODO item, process rule and
+  outside dependent, with carry/adapt/decide/drop verdicts. Joe to rule on its
+  §9 decisions before any move.
+  - [ ] **Arc-split, deferred (Joe, 2026-12-04: "can wait").** Decide later
+    whether `cbtdag/arc-split/` and `split.py` carry into atajo or stay as
+    prior art. Joe's "same subject scores high across turns" signal (from the
+    agent-web atoms run) is the reason to carry it: likely useful for
+    arc/spoke segmentation. Revisit once atajo's core exists. §9 decision 6.
+  - [ ] **Test A7 (selection by dependency and scope walk).** A test, not a
+    ruling (Joe, 2026-12-04). Method: give the agent-web selective-context
+    conversation Need structure (dependencies between steps, scopes for
+    constraints; the one-shot winnow log has 0 action-to-action `depends`,
+    so it has to be authored), select context by walking it, and score
+    recall@3/5/8 against `labels5_*` and `labels4_*` with agent-web's
+    `score_atoms.py` scoring. Baseline to beat: recency, 0.53 at 8 turns on
+    the 10 targets (`notes/jev-atoms.md`). Same run settles decision 11
+    (the replier's linkable context): render the selection three ways
+    (names only; one view at two densities; cached id list plus selected
+    content) and count resolution misses, mislinks, duplicate nodes and
+    prompt tokens per reply.
+  - [ ] **Pastes, deferred (Joe, 2026-12-04: cross that bridge when we come to
+    it).** A block the user pastes but didn't write (log, email, doc, code,
+    error output) has no path into the graph. Idea on record, not decided:
+    archive it raw (A5), the replier types the parts it relies on (decision
+    12), Jev decodes only what something references. §9 decision 10.
 - [x] **Rung 4 / global KB wiring (2026-07-24, done 2026-07-25).**
   `Resolver` now takes an optional `global_kb` graph; queries that miss
   all session rungs (0–3) check the KB graph at rung 4 before declaring
