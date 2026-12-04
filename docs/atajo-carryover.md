@@ -248,6 +248,36 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     already shown, a decision someone made from it) can't be undone, so for
     them the dirty mark is a flag, for example "the answer at turn 40 rested on
     a decision you just reversed".
+  - **Propagate on change, not on read, and report what changed (Joe).**
+    When a base value changes, push the change downstream right away, so every
+    query is a lookup. Then the propagation itself produces a change report:
+    every node whose value actually changed, old → new, and the base change
+    that caused it. Rules that keep this sound and small:
+    - *One transaction per input.* A message may set several base values;
+      propagate once, after all of them, and report the net diff (a value that
+      flips and flips back isn't reported).
+    - *Topological order.* Update a node only after all its changed parents,
+      so no node is ever seen half-updated (FRP's glitch freedom). Inside a
+      cycle, iterate to the fixpoint and report only the final values.
+    - *Early cutoff.* If a node recomputes to the same value, stop there: its
+      children aren't touched and nothing below it is reported (as in Salsa
+      and build systems).
+    - *Eager for code, lazy for models.* Gate and function values are pure
+      code and cheap, so they're pushed eagerly. Renders that cost a model
+      call (a reply, an LLM summary) are only marked dirty and redone on read;
+      the report lists them as dirty, and consumed ones as flags.
+    - *Report transitions, not just values.* What the reader cares about is a
+      change of kind: something became a glut (contradiction alert), a
+      bookmark got evidence, a lean was resolved or reversed, a Need's
+      acceptance test now passes or fails, a plan step became unblocked or
+      blocked, a consumed render lost its basis.
+    - *Watches are subscriptions.* A `(0 0)` bookmark already means "tell me
+      when evidence arrives", and a suspended Need's `wake_when` is a
+      condition on graph values: both become subscriptions that the
+      propagation fires. The report is then filtered per subscriber (agent or
+      user) instead of dumped whole.
+    The report is derived (replaying the base deltas reproduces it), so it's
+    an output, not a second source of truth; logging it is optional.
   - **The core rule still to specify: how a link's bearing combines with its
     source's standing.** A refuted foundation withdraws its support; it doesn't
     counter. Winnow's basis rules become this rule, and the open question about
@@ -289,8 +319,9 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     terminates. Logs hold text from pastes and other people, so a log must never
     be able to run arbitrary code. A compiled backend (Hy) is optional, and its
     results must match the interpreter's on the same truth tables.
-  - **Equivalence stays decidable.** The domain is finite (four values), so two
-    functions of small arity are equal when their truth tables match (4^k rows).
+  - **Equivalence stays decidable.** The domain is finite (nine trit-pair values),
+    so two functions of small arity are equal when their truth tables match
+    (9^k rows).
     The §6 equivalence test can expand macros and compare tables.
   - **Cycles need a fixpoint rule.** Fitting's semantics gives circular support
     the value 0 (ungrounded).
