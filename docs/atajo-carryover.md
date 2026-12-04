@@ -6,18 +6,19 @@ findings, the process, and everything outside this repo that depends on winnow.
 
 ## atajo's premises (from the 2026-12-04 agent-web session)
 
-| # | Premise |
-|---|---|
-| A1 | When we control the generator, the LLM writes only the deconstructed form; the text the user sees is rendered from it by code. No extraction of assistant text, nothing to check for fidelity. |
-| A2 | User messages (text we don't generate) are decoded by Jev plus code into the same form. No LLM extractor. |
-| A3 | A conversation is a code file compiled incrementally: message 1 alone, each later message against the compiled state, never against earlier raw text. Unknown names in message 1 are imports. |
-| A4 | Needs graph (problem-solving navigation): Need tuple, moves, terminal outcomes, expected and proposed paths, a frontier of open Needs. |
-| A5 | Raw text stays the source; the compiled state is a cache, rebuilt from source when it conflicts. |
-| A6 | Jev translates language into values with single-step closed questions; code does all the reasoning. |
-| A7 | Context selection is a dependency and scope walk in code; scope and shadowing replace superseding judgments. |
+| # | Premise | Source |
+|---|---|---|
+| A1 | When we control the generator, the LLM writes only the deconstructed form; the text the user sees is rendered from it by code. No extraction of assistant text; the text can't drift from the structure. | Joe |
+| A2 | User messages (text we don't generate) are decoded by Jev plus code. No LLM extractor. Jev can't write, so a decoded user node is the user's own text plus Jev-typed values (frame, stance, links), not a canonical proposition. | Joe; the consequence is mine |
+| A3 | A conversation is a code file compiled incrementally: message 1 alone, each later message against the compiled state, never against earlier raw text. | Joe |
+| A4 | Needs graph (problem-solving navigation): Need tuple, moves, terminal outcomes, expected and proposed paths, a frontier of open Needs. | Joe |
+| A5 | Raw text stays the source; the compiled state is a cache, rebuilt from source when it conflicts. Unknown names in message 1 are imports. | my proposal (also the K3 design's L0 archive) |
+| A6 | Jev translates language into values with single-step closed questions; code does all the reasoning. | Joe |
+| A7 | Context selection is a dependency and scope walk in code; scope and shadowing replace superseding judgments. | my proposal, not yet agreed |
 
 Legend: **carry** as is, **adapt** (keep the idea, change the form), **decide**
-(a real choice for Joe), **drop**.
+(a real choice for Joe), **drop**. Every verdict is my recommendation, not a
+decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
 
 ## 1. Spec concepts
 
@@ -26,27 +27,27 @@ Legend: **carry** as is, **adapt** (keep the idea, change the form), **decide**
 | Event-sourced log; graph = replay(log); any prefix is a valid earlier state; snapshot = compaction (§7) | carry | This is incremental compilation's storage: one delta per message. |
 | s-expressions + `sexpr.py` (zero dependencies) | carry | Lighter than JSON; one-shot runs show models write it, with repair. |
 | Delta ops: add, update, supersede, merge, del, term (§7) | carry | |
-| Meta header: version, `:log-id`, `:receives`, `:profile`, `:semantic-rep` | carry | `:receives` is A3's imports. |
+| Meta header: version, `:log-id`, `:receives`, `:profile`, `:semantic-rep` | carry | `:receives` is A5's imports. |
 | Annotations `:src :by :status :strength :time :modal :neg` (§3) | carry | |
-| `:conf` | adapt | Means "faithfully captures speaker meaning". On assistant-authored nodes it is 1 by construction (A1). On Jev-decoded user nodes it is Jev's probability, which fits naturally. |
+| `:conf` | adapt | Means "faithfully captures speaker meaning". On assistant-authored nodes the text is the structure, so it is 1 for the text; whether the frame type is right is a separate question (T5). On Jev-decoded user nodes it is Jev's probability for the typing, which fits naturally. |
 | Seven content frames: claim, def, question, decision, constraint, action, artifact (§2) | carry | They hold the Need fields (question, constraints, inputs). |
 | A Need unit (A4) | **decide** | Winnow has none. Either a ninth frame `need`, which breaks "closed at eight", or a convention: a central action or question plus edges and open relations (`produces`, `done-when`, `assigned-to`). The convention keeps winnow's closed sets. |
 | Eight edges (§5) | carry | |
 | Expected paths (A4) | **decide** | Expressible as todo actions chained by `depends`. But `depends` means prerequisite, and planned order is weaker ("then" isn't "needs"). Either accept the conflation or add an ordering relation as an open relation. A new edge would break the closed set. |
-| Statuses per frame (§2) | carry | They map onto the framework's terminal outcomes. return(result): done or answered. suspend(wake_when): blocked plus `depends` on an assumed claim; basis wakes it when the claim turns live. recurse: everything else. return(routed) has no status; see Route below. |
+| Statuses per frame (§2) | carry | They map onto the framework's terminal outcomes. return(result): done or answered. suspend(wake_when): blocked plus `depends` on an assumed claim; when the claim turns live, basis reads the action as holding, and code must then flip it from blocked and surface it (nothing does that today). recurse: everything else. return(routed) has no status; see Route below. |
 | Route (hand off to whoever has it) | adapt | Weak in winnow: `:by` or an `assigned-to` relation. |
-| Failures `(fails THING KIND)`, seven kinds, trouble view (§4) | carry | The framework's Revise move, missing or wrong field. The kinds roughly map to which field was wrong. |
-| Suppositions, conditionals, basis view (holds / pending / undermined) | carry | The framework's own Connections section calls this the evidence graph inside Verify. |
+| Failures `(fails THING KIND)`, seven kinds, trouble view (§4) | carry | Overlaps the framework's Revise move (a Need field missing or wrong). Four kinds map to fields: false-belief and outdated-state (inputs wrong), miscommunication (question wrong), omission (field missing). Three don't: instruction-violation, tool-failure and regression are execution failures, which the framework handles as a failed Verify. |
+| Suppositions, conditionals, basis view (holds / pending / undermined) | carry | Matches what the framework's Connections section calls the evidence graph inside Verify (what supports or refutes each claim). |
 | Partial resolution patterns A and B (§9) | carry | The framework's recursion: partial answers, with the residual as a refining Need. |
 | Term registry, aliases, `:canon`, `:sig`, kebab ids (§4) | carry | The compiler's symbol table. A3 name resolution runs on it. |
-| Normalization rules R1–R14 (§6) | adapt | The mechanical ones (R1, R3, R5, R7, R8, R12, R13, R14) become code. R10 (drop rhetoric) and R11 (drop restatements) conflict with A1; see tension T1. |
-| Signal policy: "noise never gets extracted" (§9) | **decide** | Opposite of A1 for assistant messages: everything shown must be in the structure. Keep it for user decoding only, where the raw text remains the source. |
+| Normalization rules R1–R14 (§6) | adapt | Under A1 the author writes canonical form directly, so the rules become checks in code on what it wrote (alias lookup, slot order, ids, sigs, the `fails` shape, conditional arity), and the judgment parts (nearest term, nearest kind) become the author's job. R10 (drop rhetoric) and R11 (drop restatements) conflict with A1; see tension T1. |
+| Signal policy: "noise never gets extracted" (§9) | **decide** | Opposite of A1 for assistant messages: everything shown must be in the structure. For user messages it survives as typing: a filler unit gets typed as filler and stays out of the graph, while the raw text keeps it. |
 | Stance as first-class, "verdict outranks summary" (§9) | carry | A good Jev atom for user messages: adopt, reject, defer or suspect, as a Choice. |
 | "Unsure? keep it with low confidence rather than drop" | carry | For Jev decoding. |
 | Graduation principle: scalars are map, structure is territory; no per-node relevance scores (§6, §10.4) | carry | Constrains A6: Jev probabilities stay map-side (`:conf`, code thresholds), never relevance scores in the graph. |
-| Equivalence test: replayed graphs isomorphic modulo ids (§6) | carry | Tests whether two runs authored the same structure. |
-| Tiers: fire, hot, warm, cold; demotion invariant; cooling profiles; promotion P1–P3 (§10) | adapt | The pruning that the frontier needs, since abandoned Needs cool. In winnow the digest feeds the extractor; in atajo it feeds the replier and Jev's decoding. |
-| Push / pull / handshake verifier: procedural first, cheap model only on lexical miss (§10) | carry | Already atajo's loop: push = the reply's structure touches nodes; pull = decoding the user message; Jev is the "cheap inference model". |
+| Equivalence test: replayed graphs isomorphic modulo ids (§6) | adapt | Tests whether two runs authored the same structure. With text literals in nodes (T1), compare propositions, frames and edges only; wording will differ. |
+| Tiers: fire, hot, warm, cold; demotion invariant; cooling profiles; promotion P1–P3 (§10) | carry | The pruning that the frontier needs, since abandoned Needs cool. Under A1 the replier is also the author of the structure, so the digest's job is largely winnow's own: the registry and node ids to write against (see T3). |
+| Push / pull / handshake verifier: procedural first, cheap model only on lexical miss (§10) | carry | Matches atajo's loop: push = the reply's structure touches nodes; pull = decoding the user message; Jev is the "cheap inference model". |
 | Resolution ladder, rung 5 honest miss: an unresolvable reference becomes an open question to the human (§10.5) | carry | Load-bearing. Never fabricate a referent. |
 | Side-effect state: registry, profile, live hard constraints, always resident (§10.6) | adapt | This is global scope. A7 generalizes it: a constraint `about` a Need is scoped to that Need. |
 | Goals: complete, balanced, lean (§9) | **decide** | Meaningful for extraction; unclear for authoring under A1. Probably importer-only. |
@@ -72,12 +73,28 @@ Legend: **carry** as is, **adapt** (keep the idea, change the form), **decide**
 - **T2. Closed sets vs the Needs graph.** Need units and planned order either
   enter as conventions over open relations, keeping eight frames and eight edges,
   or as new frames and edges.
-- **T3. Whom the digest serves.** Winnow's digest is built for an extractor
-  writing deltas. atajo's consumers are the replier and Jev, so the tier
-  rendering and the resolution ladder need re-checking against those consumers.
-- **T4. Decoding quality is the bottleneck.** With A1, every error in the state
-  comes from Jev-decoded user messages or pastes. The atoms run (agent-web
+- **T3. The digest serves two jobs at once.** Under A1 the replier writes
+  deltas, so it needs what winnow's extractor needed: the registry and the node
+  ids it may update or supersede. It also needs the selected context to answer
+  well, which is the selection problem (A7). Winnow's digest does the first.
+  Whether one rendering serves both, or the context is the digest plus the
+  dependency walk's results, has to be settled.
+- **T4. Decoding user messages is the weakest link.** It's the only place where
+  structure is inferred rather than authored. The atoms run (agent-web
   `notes/jev-atoms.md`) showed what single-step decoding can and can't do today.
+  Pastes have no path yet. One option eases it a lot: the replier reads the
+  user's message before answering, so its deltas could also type and link that
+  message (supersede an old rule, answer a question). Jev's decoding would then
+  serve pre-reply selection, and the replier's would be authoritative. That is
+  LLM extraction of user text, which A2 rules out as a separate step, but here
+  it rides on a call already being made. Joe's call (decision 12).
+- **T5. The quality of authored structure.** A1 removes drift between text and
+  structure, but not bad structure. The authoring model can pick the wrong
+  frame, skip edges, or put a whole reply in one node; all of it renders fine
+  and checks fine. Winnow's findings show the same failure in extractors (flash
+  wrote only questions and claims). Needs prompt guidance plus checks in code,
+  for example flagging nodes whose text mixes frames, or a reply with no edges
+  to anything it answers.
 
 ## 3. Code
 
@@ -85,20 +102,20 @@ Legend: **carry** as is, **adapt** (keep the idea, change the form), **decide**
 |---|---|---|---|
 | `sexpr.py` | 92 | carry | |
 | `replay.py` | 577 | carry, then adapt to the new frames, edges and literals | |
-| `check.py` | — | carry | Becomes the validator for LLM-authored deltas, the first step of validate-and-repair. |
+| `check.py` | 61 | carry | Becomes the validator for LLM-authored deltas, the first step of validate-and-repair. Syntax and vocabulary only; T5's quality checks are new. |
 | `render.py` | 593 | **rewrite** | Becomes the display renderer (A1). Today it turns propositions into mechanical English; atajo must assemble the model's own text literals in order, with formatting. `--speak` (no ids or symbols) is the TTS mode to keep. |
-| `frontier.py`, `digest.py` | 120+ | carry, adapt | Frontier = open Needs. |
+| `frontier.py`, `digest.py` | 58 + 120 | carry, adapt | Frontier = open Needs. |
 | `basis.py`, `trouble.py` | 328 + 321 | carry | |
 | `query.py` | 115 | carry | |
 | `merge.py`, `mega-replay.py`, `term-table.py` | 313 + 226 + 72 | carry | term-table has no tests (TODO). |
 | `split.py`, `cbtdag/arc-split/` (`detect_arcs.py`, `cut_corpus.py`, fixtures) | 196 + 424 | **decide** | Arcs come back as connected Needs and, per Joe, the "same subject" signal. Keep it as prior art, or carry it. |
 | `winnow.py` orchestrator | 1536 | salvage | The live loop changes completely. Worth salvaging: `Resolver` (ladder rungs 0–5, sense-qualified matching), the reach telemetry writer, and the normalizer's procedural enforcement. The backends and the extractor loop become the importer, if kept. |
 | `wno.py` front door | 71 | adapt | New name and command. |
-| `fold.py`, `mega-fold.py` shims | 88 + — | drop | Don't bring the retired word into a new project. |
+| `fold.py`, `mega-fold.py` shims | 88 + 14 | drop | Don't bring the retired word into a new project. |
 | `ds`, `ds-guide.md` | 2154 + 152 | move | Provider tooling; belongs with the plugin's provider library, not atajo core. |
 | `canon-map.json` (63), `junk-terms.json` (90) | — | carry with the global KB | Data built by mega-fold. |
 | `dist/winnow-v0.2.aimpack` | — | drop | Rebuild for atajo. |
-| `tests/` (17 files) | ~3.3k | carry with their modules | Rewrite where frames or literals change. |
+| `tests/` (18 files) | 3,389 | carry with their modules | Rewrite where frames or literals change. |
 
 ## 4. Corpora, findings, designs
 
@@ -110,13 +127,14 @@ Legend: **carry** as is, **adapt** (keep the idea, change the form), **decide**
 | `sessions/kimi-k3-frontend-design.md` | carry | Already adopted the compiler thesis, "winnow as compiler from NL instructions to structured work orders". Also: **L0 raw archive = source of truth** (A5); the handoff table (graph → cbtdag); the dispatch gate's three queries (open questions, proposed decisions, **actions lacking acceptance criteria** = Needs missing an acceptance test); reconciliation as deltas. |
 | `sessions/eni-winnow-design-verbatim-20260719.md` | carry the open proposals | Polysemy, universal foundation. |
 | `docs/hash-ids.md` | carry | |
-| `claims/` (13 files plus designs) | history | Stay in winnow; carry only conclusions already in the spec or CHANGELOG. |
+| `README.md`, `CHANGELOG.md`, `CLAUDE.md` | history; CLAUDE.md's process carries (section 7) | atajo gets its own. |
+| `claims/` (13 files plus designs), `runs/` logs and notes | history | Stay in winnow; carry only conclusions already in the spec or CHANGELOG. |
 
 ## 5. Open TODO items
 
 | Item | Verdict |
 |---|---|
-| Side-payload variant: "the responding frontier model emits .wno ops alongside its reply" (Next up, ENI section) | superseded by A1, which goes further: ops only, text rendered. Carry its companion lesson: keep the lightweight model's role recognition-only (c29), which is Jev's role in A2. |
+| Side-payload variant: "the responding frontier model emits .wno ops alongside its reply" (Next up, ENI section) | superseded by A1, which goes further: ops only, text rendered. Carry its companion lesson: keep the lightweight model's role recognition-only (node c29 in that handoff), which is Jev's role in A2. |
 | Winnow front-end WO-0 validation (K3 design) | carry as atajo's downstream (Needs → work orders → cbtdag). |
 | ENI proposals: canonical-form reduction, universal foundation, polysemy | carry; still need Joe's ruling. |
 | Polysemy ruling on two canon-map entries | carry with the global KB. |
@@ -156,12 +174,14 @@ usable) or converts once.
 | plugin `scripts/hearthphoenix/bootstrap.py`, README, CLAUDE.md, plugin.json, marketplace.json | mentions and skill listing |
 | Session Records doc | 17+ handoffs and 10 runs as `.wno.txt` |
 | agent-web sim (`run_jev_units.py winnow_by_turn`, `wn_oneshot_pro.fixed.wno`) | reads winnow logs |
+| agent-web selective-context design suite (taskdagger v0.1.0, v0.2.0 revision queued) | not a dependent but an overlap: it designs the same selection problem winnow §10 states. If atajo becomes the engine under agent-web, the v0.2.0 revision should be written against atajo, not beside it. |
 
 **Decide:** whether winnow stays as a maintained format beside atajo, or is
 frozen (read-only, imported by atajo) once atajo replaces it.
 
 ## 9. Decisions for Joe, collected
 
+0. A5 (raw text is the source, state is a cache) and A7 (selection by dependency and scope walk): agree, or not? Several verdicts rest on them.
 1. A Need: a ninth frame, or a convention over open relations (T2)?
 2. Planned order: `depends`, or a new ordering relation (T2)?
 3. Two layers per node, proposition plus text literal, for rendering (T1)?
@@ -172,3 +192,5 @@ frozen (read-only, imported by atajo) once atajo replaces it.
 8. Winnow's future: maintained beside atajo, or frozen?
 9. Repo: a new `atajo` repo (winnow archived with a pointer), or rename winnow?
 10. Paste handling: one-shot extraction or chunked Jev?
+11. The digest's two jobs (T3): one rendering, or digest plus walk results?
+12. May the replier's deltas also type and link the user's message (T4), or is user decoding Jev-only?
