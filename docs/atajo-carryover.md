@@ -239,9 +239,15 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     from is fixed and recorded (a judgment on two immutable passages, with the
     judge's inputs hashed). Values about the world ("the tests pass") go out of
     date (winnow's `outdated-state`) and need a time and a re-check rule. At the
-    exits: anything rendered out of the graph (a digest in a prompt, a reply
-    written from it, a handoff) is a snapshot, so it must carry the graph
-    version it came from, as the K3 design's `graph_commit` does.
+    exits, a render is just another derived value (Joe): record what it read,
+    cache it, and mark it dirty when any of those parents changes. That's finer
+    than a whole-graph version stamp (the K3 design's `graph_commit`): only
+    renders whose own inputs changed go dirty. Two kinds of render:
+    re-renderable ones (views, digests, a handoff doc we write) get
+    regenerated when next read; consumed ones (a prompt already sent, a reply
+    already shown, a decision someone made from it) can't be undone, so for
+    them the dirty mark is a flag, for example "the answer at turn 40 rested on
+    a decision you just reversed".
   - **The core rule still to specify: how a link's bearing combines with its
     source's standing.** A refuted foundation withdraws its support; it doesn't
     counter. Winnow's basis rules become this rule, and the open question about
