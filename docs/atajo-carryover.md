@@ -306,33 +306,58 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     that produce it ("nogoods"), which is "find out how this happened" done by
     code. Worst case exponential in the number of assumptions, so compute it on
     demand when a glut appears rather than for every value.
-  - **What-if and explain (Joe).** Base values get a provenance: *assumed*
-    (beliefs, axioms; retractable), *observed* (evidence, measurements; dated,
-    re-checkable), or *hypothetical* (a "suppose"). Unmeasured base nodes sit at
-    `(0 0)`; derived nodes are determined by their parents. Three queries:
-    - *Forward what-if:* "suppose Y = v". Run the change as a transaction in an
-      overlay that's never committed; its change report is the answer. Kept
-      scenarios become named overlays (ATMS environments hold many at once).
-    - *Backward (abduction):* "suppose Z looked like v; what could produce
-      that?" Find the assignments of the open axes on unmeasured base nodes
-      that propagate to Z = v and contradict no evidence. It's the same
-      enumeration supervaluation already does (completions of the 0 inputs),
-      run as a search. Report minimal explanations (fewest values set), ranked
-      by how many leans they overturn, since the full list explodes (9^k).
-      Structural doubt fits too: alternative function definitions for a node
-      are just another choice in the search.
-    - *Diagnosis:* when no assignment fits the evidence, the axioms conflict;
-      return the minimal sets of assumptions to drop (de Kleer and Williams'
-      GDE). Evidence can be wrong as well, so it can be listed as retractable
-      at a higher cost.
-    - *Payoff: what to measure next.* The unmeasured node whose value splits the
-      surviving explanations most evenly is the next measurement, which is how
-      a `(0 0)` bookmark gets prioritized.
-    - *Limits:* this says what's possible, not how likely; likelihoods need
-      probabilities on base values (a Bayes net, or Jev Scores). Search is
-      NP-hard in general, but the free variables are few here; brute force
-      with propagation pruning first, a solver (answer set programming via
-      clingo, or CP-SAT) if it ever needs one.
+  - **What-if and explain (Joe).** Base values (node standings and link
+    bearings alike) get a provenance: *assumed* (beliefs, axioms;
+    retractable), *observed* (evidence; dated, re-checkable), or
+    *hypothetical* (a "suppose"; lives only in an overlay, never in the
+    committed graph, and never fires a consumed-render flag). The free
+    variables are the open axes on base values: a `(0 0)` has two, a lean one.
+    - *Latent factors are explicit.* An in-between node that isn't fully
+      determined by its declared parents gets an explicit latent parent
+      ("something else", a base value at `(0 0)`), as causal models do.
+      Otherwise "derived" would silently claim the parents are the whole story.
+    - *Evidence on a derived node enters as a link.* A node is either declared
+      or derived, never both, so measuring an in-between node adds an observed
+      node whose link bears on it; a mismatch with the computed value then
+      shows up as a glut, natively. Exactly how depends on the core rule above
+      (bearing × standing), still open.
+    - *"Suppose Y = v" is two different questions* (Pearl's distinction).
+      Intervening, do(Y = v): cut Y from its parents, set it, propagate
+      downstream only; upstream doesn't move. That's a transaction in an
+      overlay, and its change report is the answer. Observing, "suppose we saw
+      Y = v": the explanation goes upstream first, which is abduction (next).
+      Mixing them up gives wrong answers, so the query names which one.
+    - *Abduction: "what could produce Z = v?"* Target only definite axes
+      (wanting Z to stay 0 isn't monotone). Search partial assignments of the
+      free axes in Z's ancestor cone (nothing outside it can matter) such that
+      Z gets v and no new glut appears. Knowledge-monotone functions make
+      partial assignments enough: if setting some axes yields v, every
+      completion of the rest does too. So report the minimal explanations
+      (by inclusion), each a short list of "these axes would have to be
+      these", ranked by cost: an axis set with its lean is cheap, set against
+      it is dear, a `(0 0)` axis is in between. The raw space is 3^n for n free
+      axes in the cone. Doubt about structure fits as one more choice:
+      alternative function definitions for a node. New links aren't proposed
+      by default (∅ is presumed `(−1 −1)`, and every pair is a candidate);
+      only links someone has declared as candidates are searched.
+    - *Diagnosis: conflict is a glut, not a failure.* The logic is
+      paraconsistent, so contradicting evidence produces a glut, not "no
+      solution". Diagnosis is the ATMS nogoods above, plus the minimal hitting
+      sets of those nogoods: the smallest sets of assumptions whose dropping
+      clears every glut (Reiter; de Kleer and Williams' GDE). Observations are
+      retractable too, at a higher cost, so "the measurement was wrong" is
+      among the answers.
+    - *What to measure next.* Any node, base or derived, whose value differs
+      across the surviving explanations can be measured (GDE probes in-between
+      points). Without probabilities, "splits the explanations most evenly" is
+      a heuristic (explanations aren't equally likely); weigh it by
+      measurement cost. This is how `(0 0)` bookmarks get ranked.
+    - *Limits.* This says what's possible, not how likely; likelihoods need
+      probabilities on base values (a Bayes net; maybe from Jev Scores), a
+      separate design. Search is NP-hard in general; the ancestor cone keeps n
+      small in the cases seen so far, though that's unmeasured. Brute force
+      with propagation pruning first; a solver (answer set programming via
+      clingo, or CP-SAT) only if a real graph needs it.
 - **Logic lives in function nodes.** AND, OR, all, any, at-least-N, parity, and
   arbitrary positional conditions are functions over the nine values. Each
   function is declared once in the graph and applied by gate nodes that hold no
