@@ -391,8 +391,8 @@ fall if its test fails (TODO.md).
       with propagation pruning first; a solver (answer set programming via
       clingo, or CP-SAT) only if a real graph needs it.
   - **How each declared thing was decided: a side store (Joe).** Auditability
-    needs the full account (method, reasoning, URLs, who said it, how to reach
-    them), but that's prose and would bloat the graph. Split by one rule:
+    needs the full account (method, reasoning, URLs, who said it), but that's
+    prose and would bloat the graph. Split by one rule:
     *what code reasons on lives in the graph; what only gets read on demand
     lives in the store.*
     - *Only declared things need records:* declared values and declared
@@ -432,9 +432,7 @@ fall if its test fails (TODO.md).
       record always gets the same id; a tombstone keeps the id but can't be
       re-hashed, and the check accepts that.
       Prose sits in string literals, as winnow's text literals already do;
-      tombstones and person records are forms too, person records in their
-      own file, so dropping in the main provenance file never carries
-      contact details.
+      tombstones are forms too.
     - *In the store:* everything else, as records named by content hash.
       Corrections are new records that supersede, never edits, so the trail
       holds. A person or model fetches a record only when the fields aren't
@@ -453,15 +451,12 @@ fall if its test fails (TODO.md).
       before", "this page was retracted"), it's promoted to a graph node and
       its evidence links from it, mechanically, by that id; discrediting it
       then propagates. Its details stay in the store.
-    - *Every record can be redacted.* Personal details turn up anywhere,
-      including inside a quoted email, so splitting them into person records
-      isn't enough on its own. Redaction replaces a record's content with a
-      tombstone that keeps its id, the date and the reason; pointers still
-      resolve. The same holds for the raw archive. Contact details still go
-      in separate person records with random ids, never content hashes (a
-      hash of a phone number can be brute-forced), so the main store can be
-      shared while those stay private, and they never enter a render, prompt or outside
-      request unless asked for by name.
+    - *Records can be redacted,* for the real case of a pasted secret (an API
+      key in a paste has already happened in this project). Redaction replaces
+      a record's content with a tombstone that keeps its id, the date and the
+      reason; pointers still resolve. The same holds for the raw archive. A
+      git-tracked file keeps old versions, so a secret that reached git needs
+      the key rotated, not just a tombstone.
     - *Store contents are data, not instructions.* Records quote outside text,
       so when fetched into a model's context they go in as quoted data.
     - *Check:* every pointer resolves (a tombstone counts), and every declared
@@ -549,9 +544,7 @@ fall if its test fails (TODO.md).
     them by alignment.
   - *Imported graphs are untrusted.* Evaluation is already pure and total, so
     a foreign graph can't run code, but a total function can still be huge,
-    so imported definitions get size and step limits; its text is data; its
-    person records and redacted content never travel (exports carry pointers, not private
-    records).
+    so imported definitions get size and step limits; its text is data; redacted content never travels.
   - *Cycles across graphs* (A imports B imports A) break the re-grounding
     rule: neither side can see the whole loop, so after a retraction the two
     pinned copies can keep supporting each other. Two fixes: evaluate each
