@@ -106,8 +106,8 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
 - **Links as Belnap values.** Each incoming link carries two bits: "acts as a
   foundation for this" and "counters this". 1 = foundation, not counter;
   −1 = counter, not foundation; 0 = no statement; ± = both. Code stores the
-  bits, never a number (IEEE −0 == 0 would silently equate ± with 0). A missing
-  link means "not evaluated"; a stored 0 means "evaluated: no statement". This
+  bits, never a number (IEEE −0 == 0 would silently equate ± with 0). (Superseded by
+  the trit pairs below, where "established neither" has its own value.) This
   replaces `depends`, `motivates`, `supports` and `contradicts`. Open: whether
   non-foundational evidence (winnow's non-cascading `supports`) needs its own
   value.
