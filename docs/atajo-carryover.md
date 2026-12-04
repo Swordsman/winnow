@@ -245,7 +245,9 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
   - **The core rule still to specify: how a link's bearing combines with its
     source's standing.** A refuted foundation withdraws its support; it doesn't
     counter. Winnow's basis rules become this rule, and the open question about
-    non-foundational evidence (earlier in this section) is decided here.
+    non-foundational evidence (earlier in this section) is decided here. The
+    rule must itself be knowledge-monotone (below): a source moving from 0 to
+    refuted may move its contribution from 0 to −1 support, never back.
   - **Cycles are fine with knowledge-monotone functions.** Evaluation runs in
     the knowledge order, where each axis is a flat domain: 0 below −1 and +1.
     That's a finite pointed CPO, not a lattice, but iterating from `(0 0)` still
