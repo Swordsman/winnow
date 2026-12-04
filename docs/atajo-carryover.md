@@ -259,6 +259,13 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     - *Topological order.* Update a node only after all its changed parents,
       so no node is ever seen half-updated (FRP's glitch freedom). Inside a
       cycle, iterate to the fixpoint and report only the final values.
+    - *Retractions re-ground cycles.* Iterating from the previous values
+      instead of from `(0 0)` is only safe when information grows. When a
+      change removes information (a value moves back toward 0, or flips), a
+      loop can keep supporting itself after its real support is gone (the
+      classic JTMS failure). So for such a change, reset each affected cycle
+      (strongly connected component) to `(0 0)` and re-iterate it; acyclic
+      parts just recompute.
     - *Early cutoff.* If a node recomputes to the same value, stop there: its
       children aren't touched and nothing below it is reported (as in Salsa
       and build systems).
@@ -418,6 +425,63 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
       thing has one, its own or its turn's. Hypothetical values point at a record of who supposed
       them and why. Imported legacy declarations (old `.wno` logs) get an
       explicit "unrecorded, imported" record instead of failing the check.
+- **Many graphs, plugged together (Joe).** Graphs are modules: each has
+  exports (the nodes it offers) and imports (names it needs from elsewhere;
+  A5's "unknown names in message 1 are imports" is the first case). Winnow's
+  hash ids, `merge`, mega-replay and global KB are the starting point.
+  - *Two ways to combine.* **Import:** A uses B's exported values without
+    copying B; inside A they're declared values with channel "imported" and a
+    pointer to B's version. B's internals stay opaque, so abduction and
+    diagnosis in A stop at the interface. **Merge:** union the graphs into
+    one; everything becomes searchable, at the cost of size. Import is the
+    default; merge is for when the reasoning has to cross the boundary.
+  - *Pinned, with live updates logged.* An import is pinned to a version of B,
+    so A's replay stays reproducible. B's change report (above) is the
+    update feed: A subscribes to its imports, and taking an update is itself
+    a declared change in A's log (new version, new values), which then
+    propagates in A with its own change report. Live behaviour without
+    breaking replay.
+  - *Alignment is the hard part, and it's the same logic.* Deciding that A's
+    `x` and B's `y` are the same thing is a declared link with a trit-pair
+    value: `(+ −)` same, `(− +)` different, `(0 0)` a candidate worth
+    checking, and a glut `(+ +)` means polysemy: one name, two senses, so
+    split it (winnow's sense-qualified terms, `tap/faucet`). Identical content
+    hashes are strong candidates, not automatic matches: "the tests pass" in
+    two graphs is the same text about different tests. Only nodes whose
+    referents are explicit can align by hash alone; everything else is
+    judged, which suits Jev
+    (one question, "do these two describe the same thing?") and gets a
+    provenance record like any declaration. Alignments live in the importing
+    graph, or in a bridge graph when many graphs share them.
+  - *Conflicts are fine.* If A and B disagree, combining them gives gluts,
+    and diagnosis traces them to each graph's assumptions. A whole graph can
+    be a source node, so discrediting it propagates.
+  - *Watch for double counting.* If A and B both rest on the same evidence,
+    combining them must not count it twice. AND and OR are min and max, so
+    they're immune (x AND x = x), but at-least-N counts the same evidence
+    twice and parity flips on a duplicate. Content hashes only catch literal
+    copies; the same observation recorded independently in A and B gets two
+    different records. So "same evidence?" is an alignment question too,
+    asked of evidence records, and gates that count dedupe by the aligned
+    identity.
+  - *Functions are namespaced, compared by hash.* Two graphs can define
+    `majority` differently; a call names its graph, and definitions with the
+    same truth table are interchangeable (equivalence is decidable).
+  - *Different kinds of graph plug together the same way.* A Need's
+    acceptance test can be an imported node from an evidence graph; a plan
+    graph imports what a knowledge graph exports. The want-ads board
+    (arc-agents) is the registry: a graph's open imports and `(0 0)`
+    bookmarks are its wants, its exports are its offers, and Jev matches
+    them by alignment.
+  - *Imported graphs are untrusted.* Evaluation is already pure and total, so
+    a foreign graph can't run code; its text is data; its person records and
+    redacted content never travel (exports carry pointers, not private
+    records).
+  - *Cycles across graphs* (A imports B imports A) break the re-grounding
+    rule: neither side can see the whole loop, so after a retraction the two
+    pinned copies can keep supporting each other. Detect cycles in the import
+    graph and evaluate each cyclic group merged (at least the loop's nodes);
+    acyclic imports stay as imports.
 - **Logic lives in function nodes.** AND, OR, all, any, at-least-N, parity, and
   arbitrary positional conditions are functions over the nine values. Each
   function is declared once in the graph and applied by gate nodes that hold no
@@ -542,3 +606,4 @@ frozen (read-only, imported by atajo) once atajo replaces it.
 11. The digest's two jobs (T3): one rendering, or digest plus walk results?
 12. May the replier's deltas also type and link the user's message (T4), or is user decoding Jev-only?
 13. Where the provenance store lives (files beside the log, an artifact db via lsdb, or something else), and whether the field sets above (role, basis, channel) are right.
+14. Combining graphs: import pinned with logged updates by default, merge on demand? And where shared alignments live (importing graph or bridge graph)?
