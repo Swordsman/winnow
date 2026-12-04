@@ -111,6 +111,24 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
   replaces `depends`, `motivates`, `supports` and `contradicts`. Open: whether
   non-foundational evidence (winnow's non-cascading `supports`) needs its own
   value.
+- **Extended (Joe, same day): each bit becomes a balanced trit.** A link is a
+  pair `(support counter)`, each −1 (explicitly not), 0 (asked, unsure) or +1
+  (yes): nine values. A missing link still means "never asked". `(- -)` means
+  ruled out: checked, and it neither supports nor counters. Belnap's four
+  values are the projection "+1 or not" on each axis. Notes from my analysis:
+  - **It fits Jev exactly.** A Noul probability maps to a trit with two
+    thresholds (above hi → +1, below lo → −1, between → 0), so Jev's uncertainty
+    band is stored as structure, not as a scalar (graduation principle holds).
+  - **The logic becomes arithmetic.** On −1 < 0 < +1, Kleene AND is min, OR is
+    max, NOT is unary minus, per axis.
+  - **Ruled-out links prune.** Selection drops `(- -)` candidates, and Jev is
+    asked again only about 0s, when a decision actually needs them.
+  - **Conflicts stay visible by keeping each judgment separate.** A trit can't
+    hold "one judge says +1, another says −1". So each judgment of a link (the
+    author's, Jev's) is stored with its `:by`, and the function combining them
+    decides and flags a disagreement.
+  - **Equivalence stays decidable:** 9^k truth-table rows for arity k.
+  - **Notation:** `(+ -)`, `(0 +)` and so on, compact in s-expressions.
 - **Logic lives in function nodes.** AND, OR, all, any, at-least-N, parity, and
   arbitrary positional conditions are functions over the four values. Each
   function is declared once in the graph and applied by gate nodes that hold no
