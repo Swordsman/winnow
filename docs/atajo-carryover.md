@@ -363,11 +363,14 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
       hash. A correction is a new record that supersedes, never an edit, so
       the audit trail holds. Fetched only when someone asks "why", or when
       diagnosis has to weigh retracting it.
-    - *Only declared values need records.* A derived value's account is the
-      graph itself (its parents plus the function hash), so the store stays
-      proportional to the axioms and evidence, not to the graph.
+    - *Only declared things need records.* That's declared values and declared
+      structure: why a link exists, why a gate uses this function. A derived
+      value's account is the graph itself (its parents plus the function
+      hash), so the store stays proportional to what was declared, not to the
+      graph.
     - *Much of it writes itself.* A value Jev judged already has its account
-      as its cache key (question, criteria, input hash, model, answer). A
+      as its cache key (question, criteria, input hash, model, answer); the
+      input itself is recovered by replaying the log to that turn. A
       value decoded from a user message points at the turn and span in the
       raw archive (A5; the K3 design's L0), which is the same kind of store.
       Prose is only needed for what a person decided off-record.
@@ -383,7 +386,7 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
       (pages, emails), so when fetched into a model's context they go in as
       quoted data.
     - *Check:* every pointer must resolve (check reports dangling ones), and
-      every declared value must have one, except hypothetical values, whose
+      every declared value and structure must have one, except hypothetical values, whose
       record is just who supposed it and why.
     - *What to measure next.* Any node, base or derived, whose value differs
       across the surviving explanations can be measured (GDE probes in-between
