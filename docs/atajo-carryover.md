@@ -490,9 +490,13 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
     question: "do these two describe the same thing?"), and every alignment
     gets a provenance record like any declaration. Alignments live in the
     importing graph, or in a bridge graph when many graphs share them.
-  - *Conflicts are fine.* If A and B disagree, combining them gives gluts.
-    Under merge, diagnosis traces them down to each graph's assumptions;
-    under import it stops at the imported values (their basis ids say where
+  - *Conflicts are fine, and come in two kinds.* Under merge, an identified
+    node's value is computed from both graphs' links, so opposing evidence
+    shows as a glut, and diagnosis traces it down to each graph's
+    assumptions. Under import, A's own value for x and B's exported value
+    for the aligned y are two judgments of one thing, so a clash on the same
+    axis is a judgment conflict (flagged, each side's `:by` kept), not a
+    glut; diagnosis stops at the imported values (their basis ids say where
     in B to look, if B can be opened). A whole graph can be a source node, so discrediting it propagates.
   - *Watch for double counting.* If A and B both rest on the same evidence,
     combining them must not count it twice. AND and OR are min and max, so
@@ -655,6 +659,6 @@ frozen (read-only, imported by atajo) once atajo replaces it.
 9. Repo: a new `atajo` repo (winnow archived with a pointer), or rename winnow?
 10. Pastes (a block the user pastes into a message but didn't write: a log, an email, a doc, code, error output): how do they get into the graph? **Deferred** (Joe, 2026-12-04: cross that bridge when we come to it); the idea on record is in TODO.md.
 11. The digest's two jobs (T3): the replier needs (a) the names and ids it may link to, so its deltas connect, and (b) the content relevant to this message. One rendering, or two parts? Candidate: one rendering at two densities, selected nodes in full and a bounded set of other linkable nodes as id plus short label (winnow's tiers). The linkable list can't be the whole graph, which grows without bound; a name the replier uses that isn't shown is resolved by name (A3, winnow's resolution ladder, ending in an honest miss). Open.
-12. May the replier's deltas also type and link the user's message (T4)? **Yes** (Joe, 2026-12-04): it takes load off Jev and can act as a second opinion on Jev's reading. Both readings are kept as separate declarations, each with its own channel, combined by the knowledge join (support from either, counter from either): agreement changes nothing, disagreement is a glut, and diagnosis can name "misread" by channel. Timing: Jev's reading exists before the reply and drives selection; the replier's lands with the reply. If it disagrees in a way that changes what selection would have picked, the reply's own context is a consumed render on a changed basis, and gets flagged.
+12. May the replier's deltas also type and link the user's message (T4)? **Yes** (Joe, 2026-12-04): it takes load off Jev and can act as a second opinion on Jev's reading. Both readings are kept as separate judgments of the same links, each with its `:by` and channel. Agreement changes nothing. Disagreement on the same axis (one says +1, the other −1) is a judgment conflict, not a glut (see "Disagreeing judges are a different thing from `(+ +)`" above): the combining function decides the working value and flags the conflict, and diagnosis can name "misread" by channel. Timing: Jev's reading exists before the reply and drives selection; the replier's lands with the reply. If it disagrees in a way that changes what selection would have picked, the reply's own context is a consumed render on a changed basis, and gets flagged.
 13. Provenance format: **s-expressions** (Joe, 2026-12-04), droppable in beside the graph and still valid and homoiconic (see the provenance bullet). Still open: where the files live, and whether the field sets (role, basis, channel) are right.
 14. Combining graphs: import pinned with logged updates by default, merge on demand? And where shared alignments live (importing graph or bridge graph)?
