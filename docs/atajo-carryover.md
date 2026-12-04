@@ -96,6 +96,45 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
   for example flagging nodes whose text mixes frames, or a reply with no edges
   to anything it answers.
 
+## 2b. Design direction from the 2026-12-04 discussion (Joe)
+
+- **Recovered intent: homoiconic logs.** Winnow was meant to be runnable: the
+  s-expression log as a small, token-cheap Lisp-like language, optionally
+  compiled (to Hy, for example) as needed, with the s-expression source kept as
+  the master copy. No winnow document states this (checked: spec, README,
+  sessions, claims). atajo should state it in its spec.
+- **Links as Belnap values.** Each incoming link carries two bits: "acts as a
+  foundation for this" and "counters this". 1 = foundation, not counter;
+  −1 = counter, not foundation; 0 = no statement; ± = both. Code stores the
+  bits, never a number (IEEE −0 == 0 would silently equate ± with 0). A missing
+  link means "not evaluated"; a stored 0 means "evaluated: no statement". This
+  replaces `depends`, `motivates`, `supports` and `contradicts`. Open: whether
+  non-foundational evidence (winnow's non-cascading `supports`) needs its own
+  value.
+- **Logic lives in function nodes.** AND, OR, all, any, at-least-N, parity, and
+  arbitrary positional conditions are functions over the four values. Each
+  function is declared once in the graph and applied by gate nodes that hold no
+  content. Code evaluates; Jev supplies only the leaf bits (A6). Default when a
+  node has several foundations and no gate: AND, the safer error.
+- **Macros for recurring structure.** Winnow's spec patterns (partial
+  resolution A and B; failure with diagnosis, repair and guard; a Need) become
+  library macros that expand at replay, with the call kept in the source.
+- **Constraints this implies (my analysis):**
+  - **Evaluation must be pure and total:** no I/O, bounded recursion, always
+    terminates. Logs hold text from pastes and other people, so a log must never
+    be able to run arbitrary code. A compiled backend (Hy) is optional, and its
+    results must match the interpreter's on the same truth tables.
+  - **Equivalence stays decidable.** The domain is finite (four values), so two
+    functions of small arity are equal when their truth tables match (4^k rows).
+    The §6 equivalence test can expand macros and compare tables.
+  - **Cycles need a fixpoint rule.** Fitting's semantics gives circular support
+    the value 0 (ungrounded).
+  - **Textbook Belnap AND gives one surprising result:** "no statement" AND
+    "both" yields −1. With functions this becomes a choice of library function,
+    not a property of the format.
+  - **Definitions are nodes:** with provenance, supersedable. Changing one
+    re-evaluates everything downstream, like a spreadsheet.
+
 ## 3. Code
 
 | Script | Lines | Verdict | Notes |
