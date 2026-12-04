@@ -333,7 +333,7 @@ fall if its test fails (TODO.md).
     and for exported values (composition needs their basis ids), not for every
     value.
   - **What-if and explain (Joe).** Base values (node standings and link
-    bearings alike) get a provenance: *assumed* (beliefs, axioms;
+    bearings alike) get a provenance: *assumed* (beliefs, a domain's axioms;
     retractable), *observed* (evidence; dated, re-checkable), or
     *hypothetical* (a "suppose" asked as a what-if query; lives only in an
     overlay, never in the committed graph, and never fires a consumed-render
@@ -379,45 +379,51 @@ fall if its test fails (TODO.md).
       and diagnosis should offer it alongside. Judgment conflicts (two
       judges, same axis) get diagnosed the same way, one level down: which
       judgment to retract, weighed by basis and channel.
-    - *Axioms: their own graph (Joe, 2026-12-04).* One true axiom,
-      cogito. Beside it, pragmatic axioms: maybe not necessarily true, but
-      denying them leaves no toolset to reason with (logic and arithmetic,
+    - *Bedrock: its own graph (Joe, 2026-12-04).* One true axiom, cogito.
+      Beside it, pragmatic ones: maybe not necessarily true, but denying them
+      leaves no toolset to reason with at all (logic and arithmetic,
       rationality, common sense as a faculty, the world is real, more exists
-      than this moment). They are nodes, in a graph of their own that every
-      graph imports, pinned (decision 14), so they share one set of ids and
-      need no alignment. Each is a base declaration, role *axiom*, value
-      `(+ -)`, with its basis in the provenance record: self-evident
-      (cogito) or "denying it removes the toolset" (the rest).
-      - *Membership test:* would denying it leave every conclusion in every
-        graph without support? A specific common-sense fact ("water is
-        wet") fails the test: it comes from a judge and is retractable like
-        any judgment. The test keeps the graph from accreting facts.
-      - *Never retracted, never intervened on.* Diagnosis excludes them from
-        hitting sets; a what-if may not set them. Retracting logic would need
-        logic to propagate the retraction, and the rest go down with it.
-        The code still implements them (gates and fixpoint are logic and
-        arithmetic; the log and raw archive, A5, are the past existing; the
-        observed role means the world is real); the nodes name what the
-        code presupposes.
-      - *What the nodes buy:* a claim that rests on one specifically (an
-        arithmetic step, an appeal to common sense) links to it, so basis
-        and "what rests on X" queries reach it; everything resting on them
-        implicitly is said once, by the import, not by a link from every
-        node (that would be fan-in noise on every graph). Diagnosis: if no
-        explanation survives without dropping an axiom, it says which
-        one would have to fall. That names where the error is (a missing
-        link, two senses fused, a bad observation), never a candidate to
-        drop. And the system's presuppositions are s-expressions like the
-        rest, so they drop into a model's context beside a graph.
-      - *Updates:* adding an axiom is a logged import update, and
-        replay reproduces old diagnoses at the old pin. Removing one (it
-        was a fact after all) is the same; merging graphs pinned to
-        different versions is an ordinary import conflict, flagged.
+      than this moment). They are nodes in the **bedrock graph**, which every
+      graph imports, pinned (decision 14), so all graphs share one set of ids
+      and need no alignment. Named "bedrock" so the word "axiom" stays free
+      for ordinary use (a domain's axioms are assumptions). Each is a base
+      declaration, role *bedrock*, value `(+ -)`, with its basis in the
+      provenance record: self-evident (cogito) or "denying it removes the
+      toolset" (the rest).
+      - *Membership test (Joe's wording):* would denying it leave no toolset
+        to reason about anything at all? A specific common-sense fact
+        ("water is wet") fails: it comes from a judge and is retractable like
+        any judgment. The test keeps bedrock from accreting facts.
+      - *Links out, never in.* A claim that rests on one specifically (an
+        arithmetic step, an appeal to common sense) links to it. Nothing
+        bears on a bedrock node: check refuses a support, counter or evidence
+        link into one. A conversation that questions one gets an ordinary
+        node about it (`about`), judged like any other.
+      - *Never a candidate, never set.* Diagnosis removes bedrock nodes from
+        nogoods before computing hitting sets; a what-if may not set them.
+        Retracting logic would need logic to carry the retraction, and
+        retracting any of the others removes the toolset the retraction
+        would be judged with. A candidate always remains: every derivation
+        of a glut also uses declared link bearings or declared values, which
+        are retractable. The report still lists the bedrock nodes a nogood
+        used, as a pointer ("this conflict runs through arithmetic": look at
+        the arithmetic steps).
+      - *Implicit rest is said once.* Everything rests on bedrock; that is
+        stated by the import, not by a link from every node (fan-in noise
+        on every graph). The code implements them (gates and fixpoint are
+        logic and arithmetic; the log and raw archive, A5, are the past
+        existing; the observed role means the world is real); the nodes name
+        what the code presupposes, as s-expressions that drop into a model's
+        context beside a graph like everything else.
+      - *Updates:* adding one is a logged import update; replay reproduces
+        old diagnoses at the old pin. Removing one (it was a fact after all)
+        is logged the same way, and links that pointed at it are flagged to
+        re-point at an ordinary node. Graphs pinned to different versions
+        merge with an ordinary import conflict, flagged.
       - *Retraction cost of everything else:* hypotheticals are cheapest;
         observations cost more than assumptions (above); judgments are
         weighed by judge and channel (decision 17's ranking), not by role,
         since a judgment can be Jev's quick reading or Joe's ruling.
-        Axioms have no cost: they are not candidates.
     - *What to measure next.* Any node, base or derived, whose value differs
       across the surviving explanations can be measured (GDE probes in-between
       points). Without probabilities, "splits the explanations most evenly" is
@@ -440,8 +446,8 @@ fall if its test fails (TODO.md).
       value's account is the graph itself (its parents plus the function
       hash), so the store grows with what was declared, not with the graph.
     - *In the graph, per declared thing:* four short fields and a pointer.
-      Role: assumed / observed / hypothetical / axiom (how reasoning treats
-      it; axiom only in the axioms graph, see "Axioms" above).
+      Role: assumed / observed / hypothetical / bedrock (how reasoning
+      treats it; bedrock only in the bedrock graph, see "Bedrock" above).
       Basis: how the claim was established (stated, measured, test run,
       cited, judged; the record's source id says by whom, person or model).
       Channel: how it entered the graph (written by the replier, decoded by
@@ -686,7 +692,7 @@ usable) or converts once (decision 7).
 | TODO flips and CHANGELOG lines ride with the work | carry |
 | "Write the remainder down while waiting" | carry |
 | Session handoffs uploaded to Session Records, never committed | carry; decide the format (`.wno` or atajo's; decision 19). |
-| Vocabulary discipline: one meaning per word (the "fold" lesson) | carry, with a glossary from day one. Words at risk: need, move, path, frontier, scope, decode, render, compile. Added by 2b: value vs standing vs bearing, glut vs judgment conflict, lean, bookmark, ∅, dropped, judgment, role / basis / channel, overlay, import vs merge, alignment; axiom (only the axioms graph's nodes; a domain's base premises are assumptions, though people call them axioms) vs foundation (the support axis of a link). "Render" already means two things (the visible reply; any derived output such as a digest or prompt): pick one word for each. |
+| Vocabulary discipline: one meaning per word (the "fold" lesson) | carry, with a glossary from day one. Words at risk: need, move, path, frontier, scope, decode, render, compile. Added by 2b: value vs standing vs bearing, glut vs judgment conflict, lean, bookmark, ∅, dropped, judgment, role / basis / channel, overlay, import vs merge, alignment; bedrock (the bedrock graph's nodes) vs assumption (a domain's axioms are assumptions) vs foundation (the support axis of a link). "Render" already means two things (the visible reply; any derived output such as a digest or prompt): pick one word for each. |
 | `DEEPSEEK_API_KEY` env-only; live runs at max thinking; never set max_tokens low | carry (provider rules) |
 
 ## 8. Things outside this repo that depend on winnow
