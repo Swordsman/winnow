@@ -79,7 +79,8 @@ fall if its test fails (TODO.md).
   ids it may update or supersede. It also needs the selected context to answer
   well, which is the selection problem (A7). Winnow's digest does the first.
   Whether one rendering serves both, or the context is the digest plus the
-  dependency walk's results, has to be settled (decision 11 has a candidate).
+  dependency walk's results, has to be settled (decision 11: three options,
+  measured in the A7 run).
 - **T4. Decoding user messages is the weakest link.** It's the only place where
   structure is inferred rather than authored. The atoms run (agent-web
   `notes/jev-atoms.md`) showed what single-step decoding can and can't do today.
@@ -223,7 +224,8 @@ fall if its test fails (TODO.md).
     both supports and counters Y. The author saying +1 and Jev saying −1 on the
     same axis is a conflict between judgments, which one trit can't hold. Store
     each judgment with its `:by` and let the combining function decide and flag
-    it, or make each axis a Belnap value per judgment set (decision 17).
+    it (decision 17; a per-axis "both" value was considered there and
+    eliminated).
   - **Notation:** `(+ -)`, `(0 +)` and so on, compact in s-expressions.
 - **Base values are declared; everything else is computed (Joe, 2026-12-04).**
   Base values (assumptions, observations, judgments) are the only explicitly

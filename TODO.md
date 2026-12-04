@@ -115,7 +115,11 @@
     so it has to be authored), select context by walking it, and score
     recall@3/5/8 against `labels5_*` and `labels4_*` with agent-web's
     `score_atoms.py` scoring. Baseline to beat: recency, 0.53 at 8 turns on
-    the 10 targets (`notes/jev-atoms.md`).
+    the 10 targets (`notes/jev-atoms.md`). Same run settles decision 11
+    (the replier's linkable context): render the selection three ways
+    (names only; one view at two densities; cached id list plus selected
+    content) and count resolution misses, mislinks, duplicate nodes and
+    prompt tokens per reply.
   - [ ] **Pastes, deferred (Joe, 2026-12-04: cross that bridge when we come to
     it).** A block the user pastes but didn't write (log, email, doc, code,
     error output) has no path into the graph. Idea on record, not decided:
