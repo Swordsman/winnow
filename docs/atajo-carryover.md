@@ -226,14 +226,15 @@ fall if its test fails (TODO.md).
     it, or make each axis a Belnap value per judgment set (decision 17).
   - **Notation:** `(+ -)`, `(0 +)` and so on, compact in s-expressions.
 - **Base values are declared; everything else is computed (Joe, 2026-12-04).**
-  Base assumptions are the only explicitly set `(x x)` values; every other
+  Base values (assumptions, observations, judgments) are the only explicitly
+  set `(x x)` values; every other
   value flows downhill through relationships and functions, recomputed when
   anything it rests on changes (eagerly, below), so a stale derived value
   can't exist inside the graph. Winnow already
   does this for basis labels ("a view, never logged"). The same family as truth
   maintenance systems (Doyle's JTMS 1979; de Kleer's ATMS 1986), evaluated like
   a spreadsheet. Notes from my analysis, revised after review:
-  - **Declarations are their own nodes.** Assumptions and judgments (including
+  - **Declarations are their own nodes.** Assumptions, observations and judgments (including
     each judge's verdict on a link, with its `:by`) are base nodes; every other
     node is derived. No node is both, so "never assign a value to a derived
     node" holds by construction. Direct evidence about a derived node enters as
@@ -322,9 +323,10 @@ fall if its test fails (TODO.md).
     hashes of the function definitions used (definitions are supersedable
     nodes). A cache missing either key brings staleness back.
   - **The ATMS bonus.** Carry with each derived value the set of base
-    assumptions it rests on; a glut then traces to the minimal assumption sets
-    that produce it ("nogoods"), which is "find out how this happened" done by
-    code. Worst case exponential in the number of assumptions, so compute it on
+    declarations it rests on (ATMS calls them "assumptions"; here that word is
+    the *assumed* role only); a glut then traces to the minimal sets of
+    declarations that produce it ("nogoods"), which is "find out how this happened" done by
+    code. Worst case exponential in the number of declarations, so compute it on
     demand (a glut or judgment conflict appears, a what-if or diagnosis asks)
     and for exported values (composition needs their basis ids), not for every
     value.
@@ -368,10 +370,10 @@ fall if its test fails (TODO.md).
     - *Diagnosis: conflict is a glut, not a failure.* The logic is
       paraconsistent, so contradicting evidence produces a glut, not "no
       solution". Diagnosis is the ATMS nogoods above, plus the minimal hitting
-      sets of those nogoods: the smallest sets of assumptions whose dropping
+      sets of those nogoods: the smallest sets of declarations whose dropping
       clears every glut (Reiter; de Kleer and Williams' GDE). Observations are
       retractable too, at a higher cost, so "the measurement was wrong" is
-      among the answers. Dropping assumptions isn't the only response to a
+      among the answers. Dropping declarations isn't the only response to a
       glut: splitting the node (two senses fused into one) stays available,
       and diagnosis should offer it alongside. Judgment conflicts (two
       judges, same axis) get diagnosed the same way, one level down: which
@@ -516,7 +518,7 @@ fall if its test fails (TODO.md).
   - *Conflicts are fine, and come in two kinds.* Under merge, an identified
     node's value is computed from both graphs' links, so opposing evidence
     shows as a glut, and diagnosis traces it down to each graph's
-    assumptions. Under import, A's own value for x and B's exported value
+    declarations. Under import, A's own value for x and B's exported value
     for the aligned y are two judgments of one thing, so a clash on the same
     axis is a judgment conflict (flagged, each side's `:by` kept), not a
     glut; diagnosis stops at the imported values (their basis ids say where
