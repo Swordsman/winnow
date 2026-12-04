@@ -223,32 +223,51 @@ decision. Rows resting on A5 or A7 fall with those premises if Joe rejects them.
 - **Base values are declared; everything else is computed (Joe, 2026-12-04).**
   Base assumptions are the only explicitly set `(x x)` values; every other
   value flows downhill through relationships and functions, recomputed on
-  demand, so a stale derived value can't exist. Winnow already does this for
-  basis labels ("a view, never logged"). This is a truth maintenance system
-  (Doyle's JTMS 1979; de Kleer's ATMS 1986) with spreadsheet-style
-  evaluation. Notes from my analysis:
-  - **Staleness moves to the leaves; it doesn't vanish.** Propagation keeps
-    derived values consistent with base values, not base values true. Base
-    values about the world ("the tests pass", "the file exists") still go out
-    of date: winnow's `outdated-state` failure kind. They need a time and a
-    re-check rule. Base values about immutable text (a judgment on two fixed
-    passages) don't.
-  - **Never assign a value to a derived node.** Direct evidence about it enters
-    as a link. Then "the reasoning says yes, the evidence says no" shows up as
-    a glut instead of an overwrite.
-  - **The core rule to specify: how a link's bearing combines with its
+  demand, so a stale derived value can't exist inside the graph. Winnow already
+  does this for basis labels ("a view, never logged"). The same family as truth
+  maintenance systems (Doyle's JTMS 1979; de Kleer's ATMS 1986), evaluated like
+  a spreadsheet. Notes from my analysis, revised after review:
+  - **Declarations are their own nodes.** Assumptions and judgments (including
+    each judge's verdict on a link, with its `:by`) are base nodes; every other
+    node is derived. No node is both, so "never assign a value to a derived
+    node" holds by construction. Direct evidence about a derived node enters as
+    a link, so "the reasoning says yes, the evidence says no" shows up as a glut
+    instead of an overwrite.
+  - **Staleness moves to the boundaries; it doesn't vanish.** At the leaves:
+    propagation keeps derived values consistent with base values, not base
+    values true. A base value is stale-proof only if everything it was judged
+    from is fixed and recorded (a judgment on two immutable passages, with the
+    judge's inputs hashed). Values about the world ("the tests pass") go out of
+    date (winnow's `outdated-state`) and need a time and a re-check rule. At the
+    exits: anything rendered out of the graph (a digest in a prompt, a reply
+    written from it, a handoff) is a snapshot, so it must carry the graph
+    version it came from, as the K3 design's `graph_commit` does.
+  - **The core rule still to specify: how a link's bearing combines with its
     source's standing.** A refuted foundation withdraws its support; it doesn't
-    counter. Winnow's basis rules (premises cascade, evidence doesn't) become
-    this rule.
-  - **Cycles need monotone functions.** Fixpoints exist for monotone functions
-    on a finite lattice. Parity or "not the same" aren't monotone, so they must
-    not sit on a cycle: stratify, as Datalog does with negation.
-  - **Caching is allowed only keyed on its inputs** (content hashes,
-    docs/hash-ids.md). A cache without that key brings staleness back.
+    counter. Winnow's basis rules become this rule, and the open question about
+    non-foundational evidence (earlier in this section) is decided here.
+  - **Cycles are fine with knowledge-monotone functions.** Evaluation runs in
+    the knowledge order, where each axis is a flat domain: 0 below −1 and +1.
+    That's a finite pointed CPO, not a lattice, but iterating from `(0 0)` still
+    reaches the least fixpoint: each axis changes at most once, so at most two
+    rounds of change per node. Ungrounded loops stay 0 (Fitting). Any boolean
+    function lifted by supervaluation (output defined only when every
+    completion of the 0 inputs agrees) is knowledge-monotone, parity and
+    "not the same" included, so no Datalog-style stratification is needed.
+    Lifting by truth table costs 2^(open inputs); wide functions need closed
+    forms (AND and OR have them: min and max). A function defined directly on
+    trits can be checked for monotonicity by its truth table.
+  - **Structure changes don't break this.** Adding a link adds a gate input and
+    can move a value any way, but there is no stored state to go stale: the
+    graph is re-evaluated.
+  - **Caching is allowed only keyed on its inputs:** the input values *and* the
+    hashes of the function definitions used (definitions are supersedable
+    nodes). A cache missing either key brings staleness back.
   - **The ATMS bonus.** Carry with each derived value the set of base
-    assumptions it rests on. A glut then traces to the minimal sets of
-    assumptions that produce it ("nogoods"), which is "find out how this
-    happened" done by code.
+    assumptions it rests on; a glut then traces to the minimal assumption sets
+    that produce it ("nogoods"), which is "find out how this happened" done by
+    code. Worst case exponential in the number of assumptions, so compute it on
+    demand when a glut appears rather than for every value.
 - **Logic lives in function nodes.** AND, OR, all, any, at-least-N, parity, and
   arbitrary positional conditions are functions over the four values. Each
   function is declared once in the graph and applied by gate nodes that hold no
